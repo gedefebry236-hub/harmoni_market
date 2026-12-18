@@ -1,6 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await dotenv.load(fileName: '.env');
+
+  await Supabase.initialize(
+    url: dotenv.env['https://yxymcolgnfmcyqcamehk.supabase.co']!,
+    anonKey: dotenv.env['sb_publishable_NahR1LHONw3JK-rDWrYWiw_jOq5TQRZ']!,
+  );
+
   runApp(const MyApp());
 }
 
