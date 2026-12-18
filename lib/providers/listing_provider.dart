@@ -100,6 +100,28 @@ class ListingProvider extends ChangeNotifier {
     _notify();
   }
 
+  Future<int?> incrementViewsCount(String listingId) async {
+    final updatedCount = await _repository.incrementViewsCount(listingId);
+    if (updatedCount == null) {
+      return null;
+    }
+
+    final index = _allActiveListings.indexWhere((item) => item.id == listingId);
+    if (index != -1) {
+      _allActiveListings[index] = _allActiveListings[index].copyWith(
+        viewsCount: updatedCount,
+      );
+      _applyFilters();
+      _notify();
+    }
+
+    return updatedCount;
+  }
+
+  Future<Map<String, dynamic>?> fetchSellerSummary(String sellerId) {
+    return _repository.fetchSellerSummary(sellerId);
+  }
+
   void _applyFilters() {
     final normalizedQuery = _searchQuery.trim().toLowerCase();
 

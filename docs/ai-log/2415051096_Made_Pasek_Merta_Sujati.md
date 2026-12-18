@@ -28,3 +28,28 @@
   - File dibuat/diubah: `lib/models/listing_model.dart`, `lib/repositories/listing_repository.dart`, `lib/providers/listing_provider.dart`, `lib/widgets/listing_card.dart`, `lib/screens/home/home_screen.dart`, `pubspec.yaml`, `pubspec.lock`. Hasil `flutter analyze`: `No issues found! (ran in 17.2s)`.
 - **Verifikasi Mahasiswa:** *[diisi mahasiswa setelah cek di HP & paham kodenya]*
 
+## 2026-12-19 | T07 - Screen Detail Barang
+
+- **Prompt Asli:**
+  > Sekarang lanjutkan ke task **T07 — Screen Detail Barang**. Jangan mengubah kode fitur Anggota 1, 3, atau 4.
+  >
+  > File yang harus dibuat:
+  > - lib/screens/home/listing_detail_screen.dart
+  >
+  > Ketentuan teknis & UI:
+  > - Carousel foto barang (maks. 3 foto yang bisa digeser).
+  > - Judul, harga, chip kategori & kondisi, serta deskripsi lengkap.
+  > - Kartu penjual dengan tombol "Lihat profil" (navigasi ke SellerProfileScreen).
+  > - Kartu "Titik COD" dengan tombol "Lihat peta".
+  > - Tombol "Simpan" (toggle favorit) dan tombol "Chat penjual" (membuka/membuat percakapan di ChatRoomScreen).
+  > - Tambahkan increment `views_count` di Supabase saat halaman dibuka.
+  > - Kode bersih tanpa komentar yang tidak perlu.
+  >
+  > Setelah selesai, jalankan `flutter analyze` dan laporkan hasilnya.Gunakan gambar terlampir sebagai referensi utama tata letak UI/UX, sambil tetap mengikuti warna tema Harmoni Market (#0E6B64 dan #F97316) serta arsitektur Provider & Repository.
+- **Tindakan Agen:**
+  - Membuat `ListingDetailScreen` sesuai mockup halaman Detail Barang (carousel maks. 3 foto dengan indikator halaman, tombol kembali melayang, judul, harga + harga coret jika turun, chip kategori & kondisi, deskripsi, kartu penjual dengan `Lihat profil`, kartu `Titik COD` dengan `Lihat peta` + bottom sheet fallback, serta bottom bar `Simpan` & `Chat penjual`).
+  - Menambahkan `incrementViewsCount` dan `fetchSellerSummary` di `ListingRepository` dan `ListingProvider` (milik Anggota 2) agar widget tetap patuh pada pola `Screen → Provider → Repository`.
+  - File dibuat/diubah: `lib/screens/home/listing_detail_screen.dart`, `lib/repositories/listing_repository.dart`, `lib/providers/listing_provider.dart`.
+  - Hasil `flutter analyze`: `No issues found! (ran in 5.5s)`.
+- **Verifikasi Mahasiswa:** *[diisi mahasiswa setelah cek di HP & paham kodenya]*
+

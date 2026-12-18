@@ -65,4 +65,46 @@ class ListingRepository {
       return [];
     }
   }
+
+  Future<int?> incrementViewsCount(String listingId) async {
+    try {
+      final current = await _client
+          .from('listings')
+          .select('views_count')
+          .eq('id', listingId)
+          .maybeSingle();
+
+      if (current == null) {
+        return null;
+      }
+
+      final nextCount = ((current['views_count'] as num?)?.toInt() ?? 0) + 1;
+      await _client
+          .from('listings')
+          .update({'views_count': nextCount})
+          .eq('id', listingId);
+
+      return nextCount;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<Map<String, dynamic>?> fetchSellerSummary(String sellerId) async {
+    try {
+      final row = await _client
+          .from('profiles')
+          .select('id, full_name, major, avatar_url')
+          .eq('id', sellerId)
+          .maybeSingle();
+
+      if (row == null) {
+        return null;
+      }
+
+      return Map<String, dynamic>.from(row);
+    } catch (_) {
+      return null;
+    }
+  }
 }
