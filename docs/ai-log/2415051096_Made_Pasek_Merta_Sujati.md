@@ -76,3 +76,30 @@
   - Hasil `flutter analyze`: `No issues found! (ran in 5.2s)`.
 - **Verifikasi Mahasiswa:** *[diisi mahasiswa setelah cek di HP & paham kodenya]*
 
+## 2026-12-19 | T09 - Screen Favorit & Info Penurunan Harga
+
+- **Prompt Asli:**
+  > Sekarang lanjutkan ke task **T09 — Screen Favorit & Info Penurunan Harga**. Jangan mengubah kode fitur Anggota 1, 3, atau 4.
+  >
+  > File yang harus dibuat:
+  > - lib/models/favorite_model.dart
+  > - lib/repositories/favorite_repository.dart
+  > - lib/providers/favorite_provider.dart
+  > - lib/screens/favorite/favorites_screen.dart
+  >
+  > Ketentuan teknis & UI:
+  > - Tampilkan jumlah barang favorit ("X barang disimpan").
+  > - Tampilkan info "Harga turun Rp ..." jika `previous_price > price`.
+  > - Tombol "Hapus" untuk menghapus favorit dan langsung memperbarui daftar.
+  > - Tap pada item membuka ListingDetailScreen.
+  > - Tersimpan per akun di tabel `favorites` Supabase.
+  > - Kode bersih tanpa komentar yang tidak perlu.
+  >
+  > Setelah selesai, jalankan `flutter analyze` dan laporkan hasilnya.Gunakan gambar terlampir sebagai referensi utama tata letak UI/UX, sambil tetap mengikuti warna tema Harmoni Market (#0E6B64 dan #F97316) serta arsitektur Provider & Repository.
+- **Tindakan Agen:**
+  - Membuat `FavoriteModel` (termasuk relasi nested `listings` + nama penjual & helper `priceDrop`), `FavoriteRepository` (CRUD tabel `favorites` Supabase per `user_id`), dan `FavoriteProvider` (load, optimistic `removeFavorite` dengan rollback jika gagal, serta `toggleFavorite` siap pakai di `ListingDetailScreen`).
+  - Membuat `FavoritesScreen` sesuai mockup halaman Favorit (header `"X barang disimpan"`, kartu item dengan foto, judul, harga, penjual, info `"Harga turun Rp ..."`, tombol `"Hapus"`, navigasi ke `ListingDetailScreen` & `SellerProfileScreen`, pull-to-refresh, serta state loading/empty/error).
+  - File dibuat: `lib/models/favorite_model.dart`, `lib/repositories/favorite_repository.dart`, `lib/providers/favorite_provider.dart`, `lib/screens/favorite/favorites_screen.dart`.
+  - Hasil `flutter analyze`: `No issues found! (ran in 5.5s)`.
+- **Verifikasi Mahasiswa:** *[diisi mahasiswa setelah cek di HP & paham kodenya]*
+
