@@ -3,6 +3,28 @@ import 'package:flutter/foundation.dart';
 import '../models/listing_model.dart';
 import '../repositories/listing_repository.dart';
 
+class SellerProfileData {
+  final String id;
+  final String fullName;
+  final String major;
+  final String bio;
+  final String? avatarUrl;
+  final DateTime? createdAt;
+  final List<ListingModel> activeListings;
+  final int soldCount;
+
+  const SellerProfileData({
+    required this.id,
+    required this.fullName,
+    required this.major,
+    required this.bio,
+    this.avatarUrl,
+    this.createdAt,
+    required this.activeListings,
+    required this.soldCount,
+  });
+}
+
 class ListingProvider extends ChangeNotifier {
   static const List<String> categories = [
     'Semua',
@@ -120,6 +142,35 @@ class ListingProvider extends ChangeNotifier {
 
   Future<Map<String, dynamic>?> fetchSellerSummary(String sellerId) {
     return _repository.fetchSellerSummary(sellerId);
+  }
+
+  Future<SellerProfileData> loadSellerProfileData(String sellerId) async {
+    final results = await Future.wait([
+      _repository.fetchSellerProfile(sellerId),
+      _repository.fetchSellerActiveListings(sellerId),
+      _repository.fetchSellerSoldCount(sellerId),
+    ]);
+
+    final profile = results[0] as Map<String, dynamic>?;
+    final activeListings = results[1] as List<ListingModel>;
+    final soldCount = results[2] as int;
+
+    final fullName = (profile?['full_name'] ?? '').toString().trim();
+    final major = (profile?['major'] ?? '').toString().trim();
+    final bio = (profile?['bio'] ?? '').toString().trim();
+    final avatarRaw = (profile?['avatar_url'] ?? '').toString().trim();
+    final createdRaw = profile?['created_at'];
+
+    return SellerProfileData(
+      id: sellerId,
+      fullName: fullName.isEmpty ? 'Penjual Kampus' : fullName,
+      major: major.isEmpty ? 'Mahasiswa Undiksha' : major,
+      bio: bio,
+      avatarUrl: avatarRaw.isEmpty ? null : avatarRaw,
+      createdAt: createdRaw is String ? DateTime.tryParse(createdRaw) : null,
+      activeListings: activeListings,
+      soldCount: soldCount,
+    );
   }
 
   void _applyFilters() {

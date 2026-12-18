@@ -107,4 +107,46 @@ class ListingRepository {
       return null;
     }
   }
+
+  Future<Map<String, dynamic>?> fetchSellerProfile(String sellerId) async {
+    final row = await _client
+        .from('profiles')
+        .select('id, full_name, major, bio, avatar_url, created_at')
+        .eq('id', sellerId)
+        .maybeSingle();
+
+    if (row == null) {
+      return null;
+    }
+
+    return Map<String, dynamic>.from(row);
+  }
+
+  Future<List<ListingModel>> fetchSellerActiveListings(String sellerId) async {
+    final response = await _client
+        .from('listings')
+        .select()
+        .eq('seller_id', sellerId)
+        .eq('status', 'active')
+        .order('created_at', ascending: false);
+
+    return (response as List<dynamic>)
+        .map((row) => ListingModel.fromJson(Map<String, dynamic>.from(row as Map)))
+        .where((item) => !item.isSold)
+        .toList();
+  }
+
+  Future<int> fetchSellerSoldCount(String sellerId) async {
+    try {
+      final response = await _client
+          .from('listings')
+          .select('id')
+          .eq('seller_id', sellerId)
+          .eq('status', 'sold');
+
+      return (response as List<dynamic>).length;
+    } catch (_) {
+      return 0;
+    }
+  }
 }

@@ -53,3 +53,26 @@
   - Hasil `flutter analyze`: `No issues found! (ran in 5.5s)`.
 - **Verifikasi Mahasiswa:** *[diisi mahasiswa setelah cek di HP & paham kodenya]*
 
+## 2026-12-19 | T08 - Screen Profil Penjual
+
+- **Prompt Asli:**
+  > Sekarang lanjutkan ke task **T08 — Screen Profil Penjual**. Jangan mengubah kode fitur Anggota 1, 3, atau 4.
+  >
+  > File yang harus dibuat:
+  > - lib/screens/profile/seller_profile_screen.dart
+  >
+  > Ketentuan teknis & UI:
+  > - Tampilkan avatar, nama penjual, jurusan, tanggal bergabung (contoh: "Bergabung Agustus 2026"), dan bio.
+  > - Statistik penjual: "X iklan aktif" dan "Y terjual".
+  > - Daftar "Iklan aktif" milik penjual tersebut; saat kartu ditekan, buka ListingDetailScreen.
+  > - Data diambil dari Supabase.
+  > - Kode bersih tanpa komentar yang tidak perlu.
+  >
+  > Setelah selesai, jalankan `flutter analyze` dan laporkan hasilnya.Gunakan gambar terlampir sebagai referensi utama tata letak UI/UX, sambil tetap mengikuti warna tema Harmoni Market (#0E6B64 dan #F97316) serta arsitektur Provider & Repository.
+- **Tindakan Agen:**
+  - Membuat `SellerProfileScreen` sesuai mockup halaman Profil Penjual (avatar foto/inisial, nama penjual, jurusan & format `"Bergabung <Bulan> <Tahun>"`, bio, statistik `"X iklan aktif"` & `"Y terjual"`, daftar kartu iklan aktif dengan navigasi ke `ListingDetailScreen`, pull-to-refresh, serta state loading/empty/error).
+  - Menambahkan `fetchSellerProfile`, `fetchSellerActiveListings`, dan `fetchSellerSoldCount` di `ListingRepository` serta model ringkas `SellerProfileData` & `loadSellerProfileData` di `ListingProvider`.
+  - File dibuat/diubah: `lib/screens/profile/seller_profile_screen.dart`, `lib/repositories/listing_repository.dart`, `lib/providers/listing_provider.dart`.
+  - Hasil `flutter analyze`: `No issues found! (ran in 5.2s)`.
+- **Verifikasi Mahasiswa:** *[diisi mahasiswa setelah cek di HP & paham kodenya]*
+
