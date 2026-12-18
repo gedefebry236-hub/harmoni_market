@@ -103,3 +103,28 @@
   - Hasil `flutter analyze`: `No issues found! (ran in 5.5s)`.
 - **Verifikasi Mahasiswa:** *[diisi mahasiswa setelah cek di HP & paham kodenya]*
 
+## 2026-12-19 | T10 - Screen Notifikasi & Notifikasi Pesan Baru
+
+- **Prompt Asli:**
+  > Sekarang lanjutkan ke task **T10 — Screen Notifikasi & Notifikasi Pesan Baru**. Jangan mengubah kode fitur Anggota 1, 3, atau 4.
+  >
+  > File yang harus dibuat:
+  > - lib/models/notification_model.dart
+  > - lib/repositories/notification_repository.dart
+  > - lib/providers/notification_provider.dart
+  > - lib/screens/chat/notifications_screen.dart
+  >
+  > Ketentuan teknis & UI:
+  > - Daftar notifikasi dengan highlight background khusus untuk item yang belum dibaca.
+  > - Aksi "Tandai dibaca" di pojok kanan atas untuk menandai semua notifikasi sebagai terbaca.
+  > - Listener Supabase Realtime pada tabel `notifications` / `messages` untuk memicu notifikasi lokal menggunakan `flutter_local_notifications` saat pesan baru masuk.
+  > - Kode bersih tanpa komentar yang tidak perlu.
+  >
+  > Setelah selesai, jalankan `flutter analyze` dan laporkan hasilnya.Gunakan gambar terlampir sebagai referensi utama tata letak UI/UX, sambil tetap mengikuti warna tema Harmoni Market (#0E6B64 dan #F97316) serta arsitektur Provider & Repository.
+- **Tindakan Agen:**
+  - Menambahkan dependency `flutter_local_notifications` ke `pubspec.yaml` dan membuat `NotificationModel`, `NotificationRepository` (fetch, `markAllAsRead`, `markAsRead`, serta Realtime channel untuk `notifications` dan `messages`), serta `NotificationProvider` (state notifikasi, inisialisasi & tampilkan notifikasi lokal saat ada insert baru).
+  - Membuat `NotificationsScreen` sesuai mockup halaman Notifikasi (highlight `#E6F4F1` untuk item belum dibaca, tombol `"Tandai dibaca"` di kanan atas, ikon `!` kuning untuk status iklan, pull-to-refresh, serta state loading/empty/error).
+  - File dibuat/diubah: `lib/models/notification_model.dart`, `lib/repositories/notification_repository.dart`, `lib/providers/notification_provider.dart`, `lib/screens/chat/notifications_screen.dart`, `pubspec.yaml`, `pubspec.lock`.
+  - Hasil `flutter analyze`: `No issues found! (ran in 4.1s)`.
+- **Verifikasi Mahasiswa:** *[diisi mahasiswa setelah cek di HP & paham kodenya]*
+
