@@ -47,3 +47,26 @@
   - Tidak mengubah kode fitur Anggota 1, 2, maupun 4.
 - **Verifikasi Mahasiswa:** *[diisi mahasiswa setelah cek di HP & paham kodenya]*
 
+## 2026-12-19 | T13 - Screen Iklan Saya (Tab Aktif & Terjual) & Tandai Terjual
+
+- **Prompt Asli:**
+  > Sekarang lanjutkan ke task **T13 — Screen Iklan Saya (Tab Aktif & Terjual) & Tandai Terjual**. Jangan mengubah kode fitur Anggota 1, 2, atau 4.
+  >
+  > File yang harus dibuat/diperbarui:
+  > - lib/screens/listing/my_listings_screen.dart
+  > - Perbarui lib/providers/listing_provider.dart dan lib/repositories/listing_repository.dart jika diperlukan.
+  >
+  > Ketentuan teknis & UI:
+  > - Dua tab: "Aktif (n)" dan "Terjual (n)".
+  > - Hanya menampilkan iklan milik akun yang sedang login.
+  > - Kartu iklan menampilkan statistik ("X orang melihat · Y chat masuk"), tombol Edit, Tandai terjual (ubah status menjadi 'sold'), dan Hapus (dengan dialog konfirmasi).
+  > - FAB "+ Pasang iklan" menuju ListingFormScreen.
+  > - Kode bersih tanpa komentar yang tidak perlu.
+  > Gunakan gambar terlampir sebagai referensi utama tata letak UI/UX, sambil tetap mengikuti warna tema Harmoni Market (#0E6B64 dan #F97316) serta arsitektur Provider & Repository.
+  > Setelah selesai, jalankan `flutter analyze` dan laporkan hasilnya.
+- **Tindakan Agen:**
+  - Membuat `lib/screens/listing/my_listings_screen.dart` sesuai mockup (`Iklan saya`, tab `Aktif (n)` & `Terjual (n)`, kartu iklan dengan statistik `X orang melihat · Y chat masuk`, tombol `Edit`, `Tandai terjual` → status `'sold'`, dan `Hapus` dengan dialog konfirmasi, serta FAB `+ Pasang iklan` ke `ListingFormScreen`).
+  - Menyertakan model `MyListingItem`, filter kepemilikan berdasarkan `currentUserId`, 4 state asinkron (`loading`, `data`, `empty`, `error`), dan integrasi langsung ke `ListingFormScreen` & `PickCodScreen`.
+  - Tidak membuat/mengubah `listing_provider.dart` maupun `listing_repository.dart` karena file milik Anggota 2 (T06) tersebut belum ada di branch ini; seluruh aksi disediakan via callback agar mudah dihubungkan saat T06 masuk.
+- **Verifikasi Mahasiswa:** *[diisi mahasiswa setelah cek di HP & paham kodenya]*
+
