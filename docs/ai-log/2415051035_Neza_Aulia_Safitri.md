@@ -70,3 +70,27 @@
   - Tidak membuat/mengubah `listing_provider.dart` maupun `listing_repository.dart` karena file milik Anggota 2 (T06) tersebut belum ada di branch ini; seluruh aksi disediakan via callback agar mudah dihubungkan saat T06 masuk.
 - **Verifikasi Mahasiswa:** *[diisi mahasiswa setelah cek di HP & paham kodenya]*
 
+## 2026-12-19 | T14 - Penyimpanan Draft Lokal (SQLite) & Deteksi Koneksi
+
+- **Prompt Asli:**
+  > Sekarang lanjutkan ke task **T14 — Penyimpanan Draft Lokal (SQLite) & Deteksi Koneksi**. Jangan mengubah kode fitur Anggota 1, 2, atau 4.
+  >
+  > File yang harus dibuat:
+  > - lib/models/draft_listing_model.dart
+  > - lib/repositories/local_draft_repository.dart
+  > - lib/providers/draft_provider.dart
+  >
+  > Ketentuan teknis:
+  > - Buat database SQLite lokal (`sqflite`) dengan tabel `draft_listings` untuk menyimpan teks form, path foto lokal, dan status (`pending`/`failed`).
+  > - Dengarkan perubahan koneksi internet menggunakan `connectivity_plus` untuk mendukung auto-sync saat online kembali.
+  > - Data draft harus tetap tersimpan meski aplikasi ditutup dan dibuka ulang.
+  > - Kode bersih tanpa komentar yang tidak perlu.
+  >
+  > Setelah selesai, jalankan `flutter analyze` dan laporkan hasilnya.
+- **Tindakan Agen:**
+  - Menambahkan dependency `sqflite` dan `path` pada `pubspec.yaml` (`pubspec.lock`).
+  - Membuat `lib/models/draft_listing_model.dart` (`DraftSyncStatus`, `DraftListingModel` dengan `fromJson`, `toJson`, `copyWith`) sesuai skema `docs/ARCHITECTURE.md`.
+  - Membuat `lib/repositories/local_draft_repository.dart` dengan database SQLite `harmoni_market.db` dan tabel `draft_listings` (operasi `getDrafts`, `getDraftById`, `saveDraft`, `updateSyncStatus`, `deleteDraft`, `clearAll`, `close`).
+  - Membuat `lib/providers/draft_provider.dart` (`ChangeNotifier`) yang memantau `connectivity_plus`, melakukan auto-sync saat kembali online melalui `DraftSyncHandler`, menjaga status `pending`/`failed`, serta bebas dari perubahan kode Anggota 1, 2, dan 4.
+- **Verifikasi Mahasiswa:** *[diisi mahasiswa setelah cek di HP & paham kodenya]*
+
