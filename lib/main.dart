@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'core/config/env_config.dart';
-import 'core/theme/app_colors.dart';
 import 'core/theme/app_theme.dart';
+import 'providers/auth_provider.dart';
+import 'screens/auth/splash_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -18,68 +20,42 @@ Future<void> main() async {
 }
 
 class HarmoniMarketApp extends StatelessWidget {
-  const HarmoniMarketApp({super.key});
+  const HarmoniMarketApp({super.key, this.authProvider});
+
+  final AuthProvider? authProvider;
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Harmoni Market',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.lightTheme,
-      home: const _T01SetupPlaceholder(),
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider<AuthProvider>(
+          create: (_) => authProvider ?? AuthProvider(),
+        ),
+      ],
+      child: MaterialApp(
+        title: 'Harmoni Market',
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.lightTheme,
+        home: const SplashScreen(),
+        routes: {
+          '/login': (_) => const _RoutePlaceholder(title: 'Masuk'),
+          '/main': (_) => const _RoutePlaceholder(title: 'Beranda'),
+        },
+      ),
     );
   }
 }
 
-class _T01SetupPlaceholder extends StatelessWidget {
-  const _T01SetupPlaceholder();
+class _RoutePlaceholder extends StatelessWidget {
+  const _RoutePlaceholder({required this.title});
+
+  final String title;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.primary,
-      body: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 72,
-              height: 72,
-              decoration: BoxDecoration(
-                color: AppColors.accent,
-                borderRadius: BorderRadius.circular(18),
-              ),
-              alignment: Alignment.center,
-              child: const Text(
-                'HM',
-                style: TextStyle(
-                  color: AppColors.surface,
-                  fontSize: 28,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
-            const Text(
-              'Harmoni Market',
-              style: TextStyle(
-                color: AppColors.surface,
-                fontSize: 24,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            const SizedBox(height: 6),
-            const Text(
-              'Jual beli barang bekas khusus\nmahasiswa',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: AppColors.primaryLight,
-                fontSize: 14,
-              ),
-            ),
-          ],
-        ),
-      ),
+      appBar: AppBar(title: Text(title)),
+      body: Center(child: Text(title)),
     );
   }
 }
