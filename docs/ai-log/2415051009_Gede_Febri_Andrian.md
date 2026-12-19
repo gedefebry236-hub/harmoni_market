@@ -43,3 +43,14 @@
   - Membuat `RegisterScreen` (`lib/screens/auth/register_screen.dart`) dan `VerifyEmailScreen` (`lib/screens/auth/verify_email_screen.dart`) dengan tombol *Sudah verifikasi, masuk*, *Kirim ulang email*, dan *Ubah alamat email*, lalu menghubungkan route di `lib/main.dart`.
 - **Verifikasi Mahasiswa:** *[diisi mahasiswa setelah cek di HP & paham kodenya]*
 
+## 2026-12-19 | T05 - Main Shell, Bottom Navigation Bar (5 Slot) & Widget State Bersama
+
+- **Prompt Asli:**
+  > Sekarang lanjutkan ke task **T05 — Main Shell, Bottom Navigation Bar (5 Slot) & Widget State Bersama**. Jangan mengubah kode fitur Anggota 2, 3, atau 4.
+  > File yang harus dibuat: lib/screens/main_shell_screen.dart, lib/widgets/empty_state_view.dart, lib/widgets/error_state_view.dart, lib/widgets/status_badge.dart
+- **Tindakan Agen:**
+  - Membuat widget bersama `EmptyStateView` (`lib/widgets/empty_state_view.dart`), `ErrorStateView` (`lib/widgets/error_state_view.dart`), dan `StatusBadge` (`lib/widgets/status_badge.dart`).
+  - Membuat `MainShellScreen` (`lib/screens/main_shell_screen.dart`) menggunakan `IndexedStack` untuk menjaga state antar tab serta bottom bar 5 slot (`Beranda`, `Chat`, tombol `+` oranye `#F97316`, `Favorit`, `Profil`).
+  - Menghubungkan `/main` ke `MainShellScreen` dan menambahkan placeholder `/listing-form` di `lib/main.dart`, serta menambah widget test di `test/widget_test.dart`.
+- **Verifikasi Mahasiswa:** *[diisi mahasiswa setelah cek di HP & paham kodenya]*
+

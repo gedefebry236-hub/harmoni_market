@@ -9,6 +9,7 @@ import 'screens/auth/login_screen.dart';
 import 'screens/auth/register_screen.dart';
 import 'screens/auth/splash_screen.dart';
 import 'screens/auth/verify_email_screen.dart';
+import 'screens/main_shell_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -43,7 +44,8 @@ class HarmoniMarketApp extends StatelessWidget {
         routes: {
           '/login': (_) => const LoginScreen(),
           '/register': (_) => const RegisterScreen(),
-          '/main': (_) => const _RoutePlaceholder(title: 'Beranda'),
+          '/main': (_) => const MainShellScreen(),
+          '/listing-form': (_) => const _RoutePlaceholder(title: 'Pasang iklan'),
         },
         onGenerateRoute: (settings) {
           if (settings.name == '/verify-email') {

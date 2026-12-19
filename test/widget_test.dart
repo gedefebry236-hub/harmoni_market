@@ -3,6 +3,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:harmoni_market/main.dart';
 import 'package:harmoni_market/providers/auth_provider.dart';
 import 'package:harmoni_market/repositories/auth_repository.dart';
+import 'package:harmoni_market/screens/main_shell_screen.dart';
+import 'package:harmoni_market/widgets/empty_state_view.dart';
+import 'package:harmoni_market/widgets/error_state_view.dart';
+import 'package:harmoni_market/widgets/status_badge.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class _FakeAuthRepository extends AuthRepository {
@@ -139,4 +143,82 @@ void main() {
     expect(find.text('Kirim ulang email'), findsOneWidget);
     expect(find.text('Salah email? Ubah alamat email'), findsOneWidget);
   });
+
+  testWidgets('MainShellScreen switches 5-slot tabs without losing state and opens post listing',
+      (WidgetTester tester) async {
+    var postPressed = false;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: MainShellScreen(
+          homeTab: const _CounterTab(),
+          onPostListing: () => postPressed = true,
+        ),
+      ),
+    );
+
+    expect(find.text('0'), findsOneWidget);
+    await tester.tap(find.text('Increment'));
+    await tester.pump();
+    expect(find.text('1'), findsOneWidget);
+
+    await tester.tap(find.text('Chat'));
+    await tester.pump();
+    expect(find.text('Chat'), findsWidgets);
+
+    await tester.tap(find.text('Beranda'));
+    await tester.pump();
+    expect(find.text('1'), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.add));
+    await tester.pump();
+    expect(postPressed, isTrue);
+  });
+
+  testWidgets('Shared state widgets render properly', (WidgetTester tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Column(
+            children: [
+              const EmptyStateView(title: 'Tidak ada hasil'),
+              const ErrorStateView(message: 'Koneksi terputus'),
+              StatusBadge.waiting(),
+              StatusBadge.failed(),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('Tidak ada hasil'), findsOneWidget);
+    expect(find.text('Koneksi terputus'), findsOneWidget);
+    expect(find.text('Menunggu'), findsOneWidget);
+    expect(find.text('Gagal'), findsOneWidget);
+  });
+}
+
+class _CounterTab extends StatefulWidget {
+  const _CounterTab();
+
+  @override
+  State<_CounterTab> createState() => _CounterTabState();
+}
+
+class _CounterTabState extends State<_CounterTab> {
+  int _count = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Text('$_count'),
+        TextButton(
+          onPressed: () => setState(() => _count++),
+          child: const Text('Increment'),
+        ),
+      ],
+    );
+  }
 }
