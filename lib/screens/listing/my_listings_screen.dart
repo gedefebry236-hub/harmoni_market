@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
+import '../../providers/listing_provider.dart';
 import 'listing_form_screen.dart';
 import 'pick_cod_screen.dart';
 
@@ -24,6 +26,7 @@ class MyListingItem {
     required this.title,
     required this.price,
     required this.category,
+    this.condition = 'Bekas baik',
     required this.description,
     this.imageUrls = const [],
     required this.codLocation,
@@ -40,6 +43,7 @@ class MyListingItem {
   final String title;
   final int price;
   final String category;
+  final String condition;
   final String description;
   final List<String> imageUrls;
   final CodLocationData codLocation;
@@ -55,6 +59,7 @@ class MyListingItem {
     String? title,
     int? price,
     String? category,
+    String? condition,
     String? description,
     List<String>? imageUrls,
     CodLocationData? codLocation,
@@ -68,6 +73,7 @@ class MyListingItem {
       title: title ?? this.title,
       price: price ?? this.price,
       category: category ?? this.category,
+      condition: condition ?? this.condition,
       description: description ?? this.description,
       imageUrls: imageUrls ?? this.imageUrls,
       codLocation: codLocation ?? this.codLocation,
@@ -83,6 +89,7 @@ class MyListingItem {
       title: title,
       price: price,
       category: category,
+      condition: condition,
       description: description,
       existingImageUrls: imageUrls,
       codLocation: codLocation,
@@ -130,8 +137,12 @@ class _MyListingsScreenState extends State<MyListingsScreen>
     super.initState();
     _tabController = TabController(length: 2, vsync: this);
     _listings = _filterByOwner(widget.initialListings);
-    if (widget.onLoadListings != null) {
-      _loadListings();
+    if (widget.onLoadListings != null || widget.initialListings.isEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          _loadListings();
+        }
+      });
     }
   }
 
@@ -184,7 +195,6 @@ class _MyListingsScreenState extends State<MyListingsScreen>
 
   Future<void> _loadListings() async {
     final loader = widget.onLoadListings;
-    if (loader == null) return;
 
     setState(() {
       _isLoading = true;
@@ -192,7 +202,36 @@ class _MyListingsScreenState extends State<MyListingsScreen>
     });
 
     try {
-      final result = await loader();
+      final List<MyListingItem> result;
+      if (loader != null) {
+        result = await loader();
+      } else {
+        final provider = context.read<ListingProvider>();
+        final models = await provider.fetchMyListings();
+        final chatCounts = provider.myListingChatCounts;
+        result = models
+            .map(
+              (m) => MyListingItem(
+                id: m.id,
+                sellerId: m.sellerId,
+                title: m.title,
+                price: m.price,
+                category: m.category,
+                condition: m.condition,
+                description: m.description,
+                imageUrls: m.imageUrls,
+                codLocation: CodLocationData(
+                  name: m.codLocationName,
+                  lat: m.codLat,
+                  lng: m.codLng,
+                ),
+                status: m.status,
+                viewsCount: m.viewsCount,
+                chatsCount: chatCounts[m.id] ?? 0,
+              ),
+            )
+            .toList();
+      }
       if (!mounted) return;
       setState(() {
         _listings = _filterByOwner(result);
@@ -227,7 +266,7 @@ class _MyListingsScreenState extends State<MyListingsScreen>
       ),
     );
 
-    if (result != null && mounted && widget.onLoadListings != null) {
+    if (result != null && mounted) {
       await _loadListings();
     }
   }
@@ -253,23 +292,7 @@ class _MyListingsScreenState extends State<MyListingsScreen>
     );
 
     if (result != null && mounted) {
-      if (widget.onLoadListings != null) {
-        await _loadListings();
-      } else {
-        setState(() {
-          final index = _listings.indexWhere((e) => e.id == item.id);
-          if (index != -1) {
-            _listings[index] = _listings[index].copyWith(
-              title: result.title,
-              price: result.price,
-              category: result.category,
-              description: result.description,
-              imageUrls: result.existingImageUrls,
-              codLocation: result.codLocation,
-            );
-          }
-        });
-      }
+      await _loadListings();
     }
   }
 
@@ -280,6 +303,8 @@ class _MyListingsScreenState extends State<MyListingsScreen>
     try {
       if (widget.onMarkAsSold != null) {
         await widget.onMarkAsSold!(item.id);
+      } else {
+        await context.read<ListingProvider>().markAsSold(item.id);
       }
       if (!mounted) return;
       setState(() {
@@ -357,6 +382,8 @@ class _MyListingsScreenState extends State<MyListingsScreen>
     try {
       if (widget.onDeleteListing != null) {
         await widget.onDeleteListing!(item.id);
+      } else {
+        await context.read<ListingProvider>().deleteListing(item.id);
       }
       if (!mounted) return;
       setState(() {
@@ -771,10 +798,6 @@ class _MyListingsScreenState extends State<MyListingsScreen>
       itemCount: items.length,
       itemBuilder: (context, index) => _buildListingCard(items[index]),
     );
-
-    if (widget.onLoadListings == null) {
-      return listView;
-    }
 
     return RefreshIndicator(
       color: _MyListingColors.primary,

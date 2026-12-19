@@ -1,7 +1,22 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../core/theme/app_colors.dart';
-import '../widgets/empty_state_view.dart';
+import '../models/notification_model.dart';
+import '../providers/auth_provider.dart';
+import '../providers/chat_provider.dart';
+import '../providers/draft_provider.dart';
+import '../providers/favorite_provider.dart';
+import '../providers/listing_provider.dart';
+import '../providers/notification_provider.dart';
+import '../providers/profile_provider.dart';
+import 'chat/chat_list_screen.dart';
+import 'chat/chat_room_screen.dart';
+import 'chat/notifications_screen.dart';
+import 'favorite/favorites_screen.dart';
+import 'home/home_screen.dart';
+import 'home/listing_detail_screen.dart';
+import 'profile/profile_screen.dart';
 
 class MainShellScreen extends StatefulWidget {
   const MainShellScreen({
@@ -32,6 +47,55 @@ class _MainShellScreenState extends State<MainShellScreen> {
   void initState() {
     super.initState();
     _currentIndex = widget.initialIndex.clamp(0, 3);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) {
+        return;
+      }
+      _initializeAppProviders();
+    });
+  }
+
+  T? _maybeRead<T>() {
+    try {
+      return Provider.of<T>(context, listen: false);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  T? _maybeWatch<T>() {
+    try {
+      return Provider.of<T>(context);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  void _initializeAppProviders() {
+    final profileProvider = _maybeRead<ProfileProvider>();
+    final listingProvider = _maybeRead<ListingProvider>();
+    final favoriteProvider = _maybeRead<FavoriteProvider>();
+    final notificationProvider = _maybeRead<NotificationProvider>();
+    final chatProvider = _maybeRead<ChatProvider>();
+    final draftProvider = _maybeRead<DraftProvider>();
+
+    profileProvider?.fetchProfile();
+    listingProvider?.fetchMyListings();
+    favoriteProvider?.loadFavorites();
+    if (notificationProvider != null) {
+      notificationProvider.loadNotifications();
+      notificationProvider.startRealtimeListeners();
+    }
+    if (chatProvider != null) {
+      chatProvider.fetchConversations();
+      chatProvider.startRealtimeListener();
+    }
+    if (draftProvider != null) {
+      if (listingProvider != null) {
+        draftProvider.setSyncHandler(listingProvider.submitDraft);
+      }
+      draftProvider.initialize();
+    }
   }
 
   void _selectTab(int index) {
@@ -51,33 +115,113 @@ class _MainShellScreenState extends State<MainShellScreen> {
     Navigator.of(context).pushNamed('/listing-form');
   }
 
+  void _openNotifications() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => NotificationsScreen(
+          onNotificationTap: _handleNotificationTap,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _handleNotificationTap(NotificationModel notification) async {
+    final refId = notification.referenceId;
+    if (refId == null || refId.isEmpty) {
+      return;
+    }
+
+    if (notification.isListingStatus) {
+      final listingProvider = _maybeRead<ListingProvider>();
+      if (listingProvider == null) return;
+      final listing = await listingProvider.fetchListingById(refId);
+      if (!mounted || listing == null) return;
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => ListingDetailScreen(listing: listing),
+        ),
+      );
+      return;
+    }
+
+    final chatProvider = _maybeRead<ChatProvider>();
+    if (chatProvider == null) return;
+    final conversation = await chatProvider.getConversationById(refId);
+    if (!mounted) return;
+    if (conversation != null) {
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => ChatRoomScreen(conversation: conversation),
+        ),
+      );
+    } else {
+      Navigator.of(context).pop();
+      _selectTab(1);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final authProvider = _maybeWatch<AuthProvider>();
+    final profileProvider = _maybeWatch<ProfileProvider>();
+    final listingProvider = _maybeWatch<ListingProvider>();
+    final favoriteProvider = _maybeWatch<FavoriteProvider>();
+    final notificationProvider = _maybeWatch<NotificationProvider>();
+    final chatProvider = _maybeWatch<ChatProvider>();
+    final draftProvider = _maybeWatch<DraftProvider>();
+
+    final userName = profileProvider?.profile?.fullName ??
+        authProvider?.user?.userMetadata?['full_name']?.toString() ??
+        'Mahasiswa';
+
     final pages = <Widget>[
       widget.homeTab ??
-          const _ShellTabPlaceholder(
-            title: 'Beranda',
-            subtitle: 'Daftar barang kampus akan tampil di sini.',
-            icon: Icons.storefront_outlined,
-          ),
+          (listingProvider != null
+              ? HomeScreen(
+                  userName: userName,
+                  unreadNotifications: notificationProvider?.unreadCount ?? 0,
+                  onNotificationTap: _openNotifications,
+                  onListingTap: (listing) => Navigator.of(context).pushNamed(
+                    '/listing-detail',
+                    arguments: listing,
+                  ),
+                )
+              : const SizedBox.shrink()),
       widget.chatTab ??
-          const _ShellTabPlaceholder(
-            title: 'Chat',
-            subtitle: 'Percakapan dengan penjual dan pembeli tampil di sini.',
-            icon: Icons.chat_bubble_outline,
-          ),
+          (chatProvider != null
+              ? const ChatListScreen()
+              : const SizedBox.shrink()),
       widget.favoritesTab ??
-          const _ShellTabPlaceholder(
-            title: 'Favorit',
-            subtitle: 'Barang yang kamu simpan tampil di sini.',
-            icon: Icons.favorite_border,
-          ),
+          (favoriteProvider != null
+              ? FavoritesScreen(
+                  onListingTap: (listing) => Navigator.of(context).pushNamed(
+                    '/listing-detail',
+                    arguments: listing,
+                  ),
+                )
+              : const SizedBox.shrink()),
       widget.profileTab ??
-          const _ShellTabPlaceholder(
-            title: 'Profil',
-            subtitle: 'Informasi akun mahasiswa tampil di sini.',
-            icon: Icons.person_outline,
-          ),
+          (profileProvider != null
+              ? ProfileScreen(
+                  activeListingsCount:
+                      listingProvider?.myActiveListingsCount ?? 0,
+                  favoritesCount: favoriteProvider?.count ?? 0,
+                  offlineDraftsCount: draftProvider?.drafts.length ?? 0,
+                  onMyListingsTap: () =>
+                      Navigator.of(context).pushNamed('/my-listings'),
+                  onFavoritesTap: () => _selectTab(2),
+                  onOfflineDraftsTap: () =>
+                      Navigator.of(context).pushNamed('/offline-drafts'),
+                  onAboutTap: () => Navigator.of(context).pushNamed('/about'),
+                  onSignedOut: () async {
+                    await notificationProvider?.stopRealtimeListeners();
+                    chatProvider?.stopRealtimeListener();
+                    if (!context.mounted) return;
+                    Navigator.of(context)
+                        .pushNamedAndRemoveUntil('/login', (_) => false);
+                  },
+                )
+              : const SizedBox.shrink()),
     ];
 
     return Scaffold(
@@ -177,30 +321,6 @@ class _NavSlotItem extends StatelessWidget {
             ),
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _ShellTabPlaceholder extends StatelessWidget {
-  const _ShellTabPlaceholder({
-    required this.title,
-    required this.subtitle,
-    required this.icon,
-  });
-
-  final String title;
-  final String subtitle;
-  final IconData icon;
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text(title)),
-      body: EmptyStateView(
-        title: title,
-        subtitle: subtitle,
-        icon: icon,
       ),
     );
   }

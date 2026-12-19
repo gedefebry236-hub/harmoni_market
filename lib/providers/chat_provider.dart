@@ -163,6 +163,27 @@ class ChatProvider extends ChangeNotifier {
     _repository.unsubscribe(channel);
   }
 
+  Future<ConversationModel?> getOrCreateConversation({
+    required String listingId,
+    required String sellerId,
+  }) async {
+    final conversation = await _repository.getOrCreateConversation(
+      listingId: listingId,
+      sellerId: sellerId,
+    );
+    final existingIndex =
+        _conversations.indexWhere((c) => c.id == conversation.id);
+    if (existingIndex == -1) {
+      _conversations = [conversation, ..._conversations];
+      notifyListeners();
+    }
+    return conversation;
+  }
+
+  Future<ConversationModel?> getConversationById(String conversationId) {
+    return _repository.getConversationById(conversationId);
+  }
+
   @override
   void dispose() {
     closeChatRoom();

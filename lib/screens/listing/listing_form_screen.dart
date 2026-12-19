@@ -6,6 +6,14 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:provider/provider.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../../models/draft_listing_model.dart';
+import '../../providers/draft_provider.dart';
+import '../../providers/listing_provider.dart';
+import 'pick_cod_screen.dart';
+
 
 class _ListingColors {
   static const Color primary = Color(0xFF0E6B64);
@@ -53,6 +61,7 @@ class ListingFormData {
     required this.title,
     required this.price,
     required this.category,
+    this.condition = 'Bekas baik',
     required this.description,
     this.existingImageUrls = const [],
     this.localImagePaths = const [],
@@ -66,6 +75,7 @@ class ListingFormData {
   final String title;
   final int price;
   final String category;
+  final String condition;
   final String description;
   final List<String> existingImageUrls;
   final List<String> localImagePaths;
@@ -77,6 +87,7 @@ class ListingFormData {
     String? title,
     int? price,
     String? category,
+    String? condition,
     String? description,
     List<String>? existingImageUrls,
     List<String>? localImagePaths,
@@ -88,6 +99,7 @@ class ListingFormData {
       title: title ?? this.title,
       price: price ?? this.price,
       category: category ?? this.category,
+      condition: condition ?? this.condition,
       description: description ?? this.description,
       existingImageUrls: existingImageUrls ?? this.existingImageUrls,
       localImagePaths: localImagePaths ?? this.localImagePaths,
@@ -127,6 +139,12 @@ class ListingFormScreen extends StatefulWidget {
     'Praktikum',
     'Lainnya',
   ];
+  static const List<String> defaultConditions = [
+    'Baru',
+    'Seperti baru',
+    'Bekas baik',
+    'Bekas',
+  ];
   static const CodLocationData defaultCodLocation = CodLocationData(
     name: 'Perpustakaan Undiksha',
     lat: -8.1161,
@@ -157,6 +175,7 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
   late final TextEditingController _descriptionController;
 
   late String _selectedCategory;
+  late String _selectedCondition;
   late CodLocationData _codLocation;
   final List<_SelectedPhoto> _photos = [];
 
@@ -184,6 +203,13 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
       _selectedCategory = initial.category;
     } else {
       _selectedCategory = availableCategories.first;
+    }
+
+    if (initial != null &&
+        ListingFormScreen.defaultConditions.contains(initial.condition)) {
+      _selectedCondition = initial.condition;
+    } else {
+      _selectedCondition = 'Bekas baik';
     }
 
     _codLocation = initial?.codLocation ?? ListingFormScreen.defaultCodLocation;
@@ -260,6 +286,7 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
       title: _titleController.text.trim(),
       price: int.tryParse(_priceController.text.trim()) ?? 0,
       category: _selectedCategory,
+      condition: _selectedCondition,
       description: _descriptionController.text.trim(),
       existingImageUrls: existingUrls,
       localImagePaths: localPaths,
@@ -388,20 +415,23 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
   }
 
   Future<void> _handlePickCodLocation() async {
-    if (_isSubmitting) return;
-    final picker = widget.onPickCodLocation;
-    if (picker == null) {
-      _showSnackBar(
-        'Pemilihan titik COD di peta menunggu integrasi PickCodScreen.',
-      );
-      return;
-    }
+    final result = widget.onPickCodLocation != null
+        ? await widget.onPickCodLocation!(_codLocation)
+        : await Navigator.of(context).push<CodLocationData>(
+            MaterialPageRoute<CodLocationData>(
+              builder: (_) => PickCodScreen(
+                initialLocation: _codLocation,
+              ),
+            ),
+          );
 
-    final selected = await picker(_codLocation);
-    if (selected != null && mounted) {
-      setState(() => _codLocation = selected);
+    if (result != null && mounted) {
+      setState(() {
+        _codLocation = result;
+      });
     }
   }
+
 
   Future<void> _handleSave() async {
     if (_isSubmitting) return;
@@ -439,14 +469,26 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
         return;
       }
 
+      await context.read<ListingProvider>().createOrUpdateListing(
+            listingId: formData.id,
+            title: formData.title,
+            price: formData.price,
+            category: formData.category,
+            condition: formData.condition,
+            description: formData.description,
+            existingImageUrls: formData.existingImageUrls,
+            localImagePaths: formData.localImagePaths,
+            codLocationName: formData.codLocation.name,
+            codLat: formData.codLocation.lat,
+            codLng: formData.codLocation.lng,
+          );
+      if (!mounted) return;
       _showSnackBar(
         widget.isEditMode
-            ? 'Data perubahan iklan siap disimpan.'
-            : 'Data iklan siap diunggah ke ${ListingFormScreen.storageBucket}.',
+            ? 'Perubahan iklan berhasil disimpan.'
+            : 'Iklan berhasil dipasang.',
       );
-      if (mounted) {
-        Navigator.of(context).pop(formData);
-      }
+      Navigator.of(context).pop(formData);
     } on SocketException {
       if (!mounted) return;
       setState(() => _isOffline = true);
@@ -454,11 +496,20 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
         formData,
         message: 'Koneksi terputus. Iklan disimpan sebagai draft lokal.',
       );
-    } catch (_) {
+    } on StorageException catch (e) {
       if (!mounted) return;
       setState(() {
-        _errorMessage =
-            'Gagal menyimpan iklan. Periksa koneksi lalu coba lagi.';
+        _errorMessage = 'Gagal mengunggah foto: ${e.message}';
+      });
+    } on PostgrestException catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _errorMessage = 'Gagal menyimpan data iklan: ${e.message}';
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _errorMessage = 'Gagal menyimpan iklan: $e';
       });
     } finally {
       if (mounted) {
@@ -486,9 +537,29 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
       return;
     }
 
-    _showSnackBar(message);
-    if (mounted) {
+    try {
+      final draft = DraftListingModel(
+        localId: formData.id ?? 'draft_${DateTime.now().microsecondsSinceEpoch}',
+        title: formData.title,
+        price: formData.price,
+        category: formData.category,
+        condition: formData.condition,
+        description: formData.description,
+        localImagePaths: formData.localImagePaths,
+        codLocationName: formData.codLocation.name,
+        codLat: formData.codLocation.lat,
+        codLng: formData.codLocation.lng,
+        updatedAt: DateTime.now(),
+      );
+      await context.read<DraftProvider>().saveDraft(draft);
+      if (!mounted) return;
+      _showSnackBar(message);
       Navigator.of(context).pop(formData);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _errorMessage = 'Gagal menyimpan draft lokal. Silakan coba lagi.';
+      });
     }
   }
 
@@ -1001,6 +1072,37 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
                           : (value) {
                               if (value != null) {
                                 setState(() => _selectedCategory = value);
+                              }
+                            },
+                    ),
+                    const SizedBox(height: 18),
+                    _buildLabel('Kondisi'),
+                    DropdownButtonFormField<String>(
+                      initialValue: _selectedCondition,
+                      icon: const Icon(
+                        Icons.arrow_drop_down_rounded,
+                        color: _ListingColors.textSecondary,
+                      ),
+                      decoration: _buildInputDecoration(hintText: ''),
+                      items: ListingFormScreen.defaultConditions
+                          .map(
+                            (condition) => DropdownMenuItem<String>(
+                              value: condition,
+                              child: Text(
+                                condition,
+                                style: const TextStyle(
+                                  fontSize: 14,
+                                  color: _ListingColors.textPrimary,
+                                ),
+                              ),
+                            ),
+                          )
+                          .toList(),
+                      onChanged: _isSubmitting
+                          ? null
+                          : (value) {
+                              if (value != null) {
+                                setState(() => _selectedCondition = value);
                               }
                             },
                     ),

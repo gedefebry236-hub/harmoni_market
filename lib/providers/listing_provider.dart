@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import '../models/draft_listing_model.dart';
 import '../models/listing_model.dart';
 import '../repositories/listing_repository.dart';
 
@@ -39,6 +40,8 @@ class ListingProvider extends ChangeNotifier {
 
   List<ListingModel> _allActiveListings = [];
   List<ListingModel> _filteredListings = [];
+  List<ListingModel> _myListings = [];
+  Map<String, int> _myListingChatCounts = {};
   String _selectedCategory = 'Semua';
   String _searchQuery = '';
   bool _isLoading = false;
@@ -50,6 +53,11 @@ class ListingProvider extends ChangeNotifier {
       : _repository = repository ?? ListingRepository();
 
   List<ListingModel> get listings => List.unmodifiable(_filteredListings);
+  List<ListingModel> get myListings => List.unmodifiable(_myListings);
+  int get myActiveListingsCount =>
+      _myListings.where((item) => !item.isSold).length;
+  Map<String, int> get myListingChatCounts =>
+      Map.unmodifiable(_myListingChatCounts);
   String get selectedCategory => _selectedCategory;
   String get searchQuery => _searchQuery;
   bool get isLoading => _isLoading;
@@ -171,6 +179,91 @@ class ListingProvider extends ChangeNotifier {
       activeListings: activeListings,
       soldCount: soldCount,
     );
+  }
+
+  Future<ListingModel> createOrUpdateListing({
+    String? listingId,
+    required String title,
+    required int price,
+    required String category,
+    required String condition,
+    required String description,
+    List<String> existingImageUrls = const [],
+    List<String> localImagePaths = const [],
+    required String codLocationName,
+    required double codLat,
+    required double codLng,
+  }) async {
+    final saved = listingId == null
+        ? await _repository.createListing(
+            title: title,
+            price: price,
+            category: category,
+            condition: condition,
+            description: description,
+            existingImageUrls: existingImageUrls,
+            localImagePaths: localImagePaths,
+            codLocationName: codLocationName,
+            codLat: codLat,
+            codLng: codLng,
+          )
+        : await _repository.updateListing(
+            listingId: listingId,
+            title: title,
+            price: price,
+            category: category,
+            condition: condition,
+            description: description,
+            existingImageUrls: existingImageUrls,
+            localImagePaths: localImagePaths,
+            codLocationName: codLocationName,
+            codLat: codLat,
+            codLng: codLng,
+          );
+
+    await loadListings(forceRefresh: true);
+    await fetchMyListings();
+    return saved;
+  }
+
+  Future<void> submitDraft(DraftListingModel draft) async {
+    await createOrUpdateListing(
+      title: draft.title,
+      price: draft.price,
+      category: draft.category,
+      condition: draft.condition,
+      description: draft.description,
+      localImagePaths: draft.localImagePaths,
+      codLocationName: draft.codLocationName,
+      codLat: draft.codLat,
+      codLng: draft.codLng,
+    );
+  }
+
+  Future<List<ListingModel>> fetchMyListings() async {
+    final items = await _repository.fetchMyListings();
+    final ids = items.map((e) => e.id).toList();
+    final chatCounts = await _repository.fetchListingChatCounts(ids);
+    _myListings = items;
+    _myListingChatCounts = chatCounts;
+    _notify();
+    return items;
+  }
+
+  Future<void> markAsSold(String listingId) async {
+    await _repository.markListingAsSold(listingId);
+    await loadListings(forceRefresh: true);
+    await fetchMyListings();
+  }
+
+  Future<void> deleteListing(String listingId) async {
+    await _repository.deleteListing(listingId);
+    await loadListings(forceRefresh: true);
+    await fetchMyListings();
+  }
+
+  Future<ListingModel?> fetchListingById(String listingId) {
+    return _repository.fetchListingById(listingId);
   }
 
   void _applyFilters() {

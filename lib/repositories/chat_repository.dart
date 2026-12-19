@@ -161,4 +161,90 @@ class ChatRepository {
   Future<void> unsubscribe(RealtimeChannel channel) async {
     await _client.removeChannel(channel);
   }
+
+  Future<ConversationModel> getOrCreateConversation({
+    required String listingId,
+    required String sellerId,
+  }) async {
+    final userId = currentUserId;
+    if (userId == null) {
+      throw Exception('Sesi login tidak ditemukan.');
+    }
+
+    const selectQuery = '''
+      id,
+      listing_id,
+      buyer_id,
+      seller_id,
+      last_message,
+      last_message_at,
+      created_at,
+      buyer:profiles!conversations_buyer_id_fkey(id, full_name, avatar_url),
+      seller:profiles!conversations_seller_id_fkey(id, full_name, avatar_url),
+      listing:listings(id, title, price)
+    ''';
+
+    final existing = await _client
+        .from('conversations')
+        .select(selectQuery)
+        .eq('listing_id', listingId)
+        .eq('buyer_id', userId)
+        .eq('seller_id', sellerId)
+        .maybeSingle();
+
+    if (existing != null) {
+      return ConversationModel.fromJson(
+        Map<String, dynamic>.from(existing),
+        currentUserId: userId,
+      );
+    }
+
+    final created = await _client
+        .from('conversations')
+        .insert({
+          'listing_id': listingId,
+          'buyer_id': userId,
+          'seller_id': sellerId,
+        })
+        .select(selectQuery)
+        .single();
+
+    return ConversationModel.fromJson(
+      Map<String, dynamic>.from(created),
+      currentUserId: userId,
+    );
+  }
+
+  Future<ConversationModel?> getConversationById(String conversationId) async {
+    final userId = currentUserId;
+    if (userId == null) {
+      return null;
+    }
+
+    final row = await _client
+        .from('conversations')
+        .select('''
+          id,
+          listing_id,
+          buyer_id,
+          seller_id,
+          last_message,
+          last_message_at,
+          created_at,
+          buyer:profiles!conversations_buyer_id_fkey(id, full_name, avatar_url),
+          seller:profiles!conversations_seller_id_fkey(id, full_name, avatar_url),
+          listing:listings(id, title, price)
+        ''')
+        .eq('id', conversationId)
+        .maybeSingle();
+
+    if (row == null) {
+      return null;
+    }
+
+    return ConversationModel.fromJson(
+      Map<String, dynamic>.from(row),
+      currentUserId: userId,
+    );
+  }
 }

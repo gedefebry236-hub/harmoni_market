@@ -2,8 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../models/listing_model.dart';
+import '../../providers/chat_provider.dart';
+import '../../providers/favorite_provider.dart';
 import '../../providers/listing_provider.dart';
 import '../../widgets/listing_card.dart';
+import '../chat/chat_room_screen.dart';
+import '../profile/seller_profile_screen.dart';
 
 class ListingDetailScreen extends StatefulWidget {
   final ListingModel listing;
@@ -84,6 +88,14 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
   }
 
   Future<void> _loadInitialData() async {
+    try {
+      final favProvider = context.read<FavoriteProvider>();
+      final isFav = favProvider.isFavorite(widget.listing.id);
+      if (isFav != _isFavorite && mounted) {
+        setState(() => _isFavorite = isFav);
+      }
+    } catch (_) {}
+
     final provider = context.read<ListingProvider>();
     provider.incrementViewsCount(widget.listing.id);
 
@@ -133,23 +145,20 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
       return;
     }
 
-    if (widget.onToggleFavorite == null) {
-      setState(() => _isFavorite = !_isFavorite);
-      _showSnackBar(
-        _isFavorite
-            ? 'Barang ditambahkan ke favorit.'
-            : 'Barang dihapus dari favorit.',
-      );
-      return;
-    }
-
     setState(() => _isFavoriteLoading = true);
     try {
-      final result = await widget.onToggleFavorite!(widget.listing);
+      final result = widget.onToggleFavorite != null
+          ? await widget.onToggleFavorite!(widget.listing)
+          : await context.read<FavoriteProvider>().toggleFavorite(widget.listing);
       if (!mounted) {
         return;
       }
       setState(() => _isFavorite = result);
+      _showSnackBar(
+        result
+            ? 'Barang ditambahkan ke favorit.'
+            : 'Barang dihapus dari favorit.',
+      );
     } catch (_) {
       if (!mounted) {
         return;
@@ -167,14 +176,43 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
       return;
     }
 
-    if (widget.onChatSeller == null) {
-      _showSnackBar('Fitur ruang chat belum terhubung.');
+    if (widget.onChatSeller != null) {
+      setState(() => _isChatLoading = true);
+      try {
+        await widget.onChatSeller!(widget.listing);
+      } catch (_) {
+        if (!mounted) {
+          return;
+        }
+        _showSnackBar('Gagal membuka percakapan dengan penjual.');
+      } finally {
+        if (mounted) {
+          setState(() => _isChatLoading = false);
+        }
+      }
+      return;
+    }
+
+    final chatProvider = context.read<ChatProvider>();
+    if (chatProvider.currentUserId == widget.listing.sellerId) {
+      _showSnackBar('Ini adalah iklan milikmu sendiri.');
       return;
     }
 
     setState(() => _isChatLoading = true);
     try {
-      await widget.onChatSeller!(widget.listing);
+      final conversation = await chatProvider.getOrCreateConversation(
+        listingId: widget.listing.id,
+        sellerId: widget.listing.sellerId,
+      );
+      if (!mounted || conversation == null) {
+        return;
+      }
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => ChatRoomScreen(conversation: conversation),
+        ),
+      );
     } catch (_) {
       if (!mounted) {
         return;
@@ -192,7 +230,16 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
       widget.onOpenSellerProfile!(widget.listing.sellerId);
       return;
     }
-    _showSnackBar('Halaman profil penjual belum terhubung.');
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => SellerProfileScreen(
+          sellerId: widget.listing.sellerId,
+          initialName: _sellerName,
+          initialMajor: _sellerMajor,
+          initialAvatarUrl: _sellerAvatarUrl,
+        ),
+      ),
+    );
   }
 
   void _handleViewMap() {

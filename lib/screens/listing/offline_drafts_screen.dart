@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../../models/draft_listing_model.dart';
 import '../../providers/draft_provider.dart';
+import '../../providers/listing_provider.dart';
 import 'listing_form_screen.dart';
 import 'pick_cod_screen.dart';
 
@@ -56,10 +58,25 @@ class _OfflineDraftsScreenState extends State<OfflineDraftsScreen> {
   @override
   void initState() {
     super.initState();
-    _ownsProvider = widget.provider == null;
-    _provider = widget.provider ?? DraftProvider(syncHandler: widget.syncHandler);
+    DraftProvider? contextProvider;
+    if (widget.provider == null) {
+      try {
+        contextProvider = context.read<DraftProvider>();
+      } catch (_) {
+        contextProvider = null;
+      }
+    }
+    _ownsProvider = widget.provider == null && contextProvider == null;
+    _provider = widget.provider ??
+        contextProvider ??
+        DraftProvider(syncHandler: widget.syncHandler);
     if (widget.syncHandler != null && !_ownsProvider) {
       _provider.setSyncHandler(widget.syncHandler);
+    } else if (widget.syncHandler == null) {
+      try {
+        final listingProvider = context.read<ListingProvider>();
+        _provider.setSyncHandler(listingProvider.submitDraft);
+      } catch (_) {}
     }
     _provider.initialize();
   }
