@@ -348,6 +348,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                     style: ElevatedButton.styleFrom(
                       backgroundColor: _primaryTeal,
                       foregroundColor: _surfaceWhite,
+                      minimumSize: const Size(0, 44),
                       elevation: 0,
                       padding: const EdgeInsets.symmetric(
                         horizontal: 18,

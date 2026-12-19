@@ -410,15 +410,32 @@ class _MyListingsScreenState extends State<MyListingsScreen>
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Padding(
-              padding: EdgeInsets.fromLTRB(20, 16, 20, 8),
-              child: Text(
-                'Iklan saya',
-                style: TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.w800,
-                  color: _MyListingColors.textPrimary,
-                ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(8, 12, 20, 8),
+              child: Row(
+                children: [
+                  if (Navigator.of(context).canPop())
+                    IconButton(
+                      onPressed: () => Navigator.of(context).maybePop(),
+                      tooltip: 'Kembali',
+                      icon: const Icon(
+                        Icons.arrow_back_rounded,
+                        color: _MyListingColors.textPrimary,
+                      ),
+                    )
+                  else
+                    const SizedBox(width: 12),
+                  const Expanded(
+                    child: Text(
+                      'Iklan saya',
+                      style: TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.w800,
+                        color: _MyListingColors.textPrimary,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
             TabBar(
@@ -563,6 +580,7 @@ class _MyListingsScreenState extends State<MyListingsScreen>
                           : () => _handleEditListing(item),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: _MyListingColors.textPrimary,
+                        minimumSize: const Size(0, 38),
                         side: const BorderSide(
                           color: _MyListingColors.buttonBorder,
                         ),
@@ -595,6 +613,7 @@ class _MyListingsScreenState extends State<MyListingsScreen>
                       style: ElevatedButton.styleFrom(
                         backgroundColor: _MyListingColors.primary,
                         foregroundColor: _MyListingColors.surface,
+                        minimumSize: const Size(0, 38),
                         elevation: 0,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(8),
@@ -631,6 +650,7 @@ class _MyListingsScreenState extends State<MyListingsScreen>
                         : () => _handleDeleteListing(item),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: _MyListingColors.error,
+                      minimumSize: const Size(0, 38),
                       side: BorderSide(
                         color: _MyListingColors.error.withValues(alpha: 0.35),
                       ),
@@ -680,6 +700,7 @@ class _MyListingsScreenState extends State<MyListingsScreen>
                         : () => _handleDeleteListing(item),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: _MyListingColors.error,
+                      minimumSize: const Size(0, 38),
                       side: BorderSide(
                         color: _MyListingColors.error.withValues(alpha: 0.35),
                       ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../models/listing_model.dart';
 import '../../providers/chat_provider.dart';
@@ -159,6 +160,11 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
             ? 'Barang ditambahkan ke favorit.'
             : 'Barang dihapus dari favorit.',
       );
+    } on PostgrestException catch (e) {
+      if (!mounted) {
+        return;
+      }
+      _showSnackBar('Gagal memperbarui status favorit: ${e.message}');
     } catch (_) {
       if (!mounted) {
         return;
@@ -213,6 +219,11 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
           builder: (_) => ChatRoomScreen(conversation: conversation),
         ),
       );
+    } on PostgrestException catch (e) {
+      if (!mounted) {
+        return;
+      }
+      _showSnackBar('Gagal membuka percakapan: ${e.message}');
     } catch (_) {
       if (!mounted) {
         return;
