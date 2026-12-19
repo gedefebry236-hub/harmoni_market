@@ -1,14 +1,4 @@
 class ProfileModel {
-  final String id;
-  final String fullName;
-  final String nim;
-  final String email;
-  final String? major;
-  final String? whatsappNumber;
-  final String? bio;
-  final String? avatarUrl;
-  final DateTime createdAt;
-
   const ProfileModel({
     required this.id,
     required this.fullName,
@@ -18,19 +8,22 @@ class ProfileModel {
     this.whatsappNumber,
     this.bio,
     this.avatarUrl,
-    required this.createdAt,
+    this.createdAt,
   });
 
-  String get initial {
-    final trimmed = fullName.trim();
-    if (trimmed.isEmpty) return '?';
-    return trimmed[0].toUpperCase();
-  }
+  final String id;
+  final String fullName;
+  final String nim;
+  final String email;
+  final String? major;
+  final String? whatsappNumber;
+  final String? bio;
+  final String? avatarUrl;
+  final DateTime? createdAt;
 
   factory ProfileModel.fromJson(Map<String, dynamic> json) {
-    final rawCreatedAt = json['created_at'] as String?;
     return ProfileModel(
-      id: json['id'] as String? ?? '',
+      id: json['id'] as String,
       fullName: json['full_name'] as String? ?? '',
       nim: json['nim'] as String? ?? '',
       email: json['email'] as String? ?? '',
@@ -38,9 +31,9 @@ class ProfileModel {
       whatsappNumber: json['whatsapp_number'] as String?,
       bio: json['bio'] as String?,
       avatarUrl: json['avatar_url'] as String?,
-      createdAt: rawCreatedAt != null
-          ? (DateTime.tryParse(rawCreatedAt)?.toLocal() ?? DateTime.now())
-          : DateTime.now(),
+      createdAt: json['created_at'] != null
+          ? DateTime.tryParse(json['created_at'] as String)
+          : null,
     );
   }
 
@@ -54,7 +47,7 @@ class ProfileModel {
       'whatsapp_number': whatsappNumber,
       'bio': bio,
       'avatar_url': avatarUrl,
-      'created_at': createdAt.toUtc().toIso8601String(),
+      if (createdAt != null) 'created_at': createdAt!.toIso8601String(),
     };
   }
 
