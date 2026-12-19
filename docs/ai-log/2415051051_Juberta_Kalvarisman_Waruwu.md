@@ -29,3 +29,32 @@
   - Membuat `ChatListScreen` (`lib/screens/chat/chat_list_screen.dart`) sesuai mockup referensi dan tema Harmoni Market (`#0E6B64`, `#F97316`) beserta state loading, kosong, dan error.
 
 - **Verifikasi Mahasiswa:** *[diisi mahasiswa setelah cek di HP & paham kodenya]*
+
+## 2026-12-19 | T17 - Screen Ruang Chat Realtime & Tombol Cepat COD
+
+- **Prompt Asli:**
+  > Kerjakan task T17 untuk proyek Flutter Harmoni Market pada branch feat/chat-profile-about.
+  >
+  > Buat fitur Ruang Chat Realtime menggunakan Supabase Realtime (tabel messages & conversations):
+  > 1. Perbarui lib/repositories/chat_repository.dart dan lib/providers/chat_provider.dart untuk:
+  >    - Stream/subscribe pesan realtime berdasarkan conversation_id.
+  >    - Kirim pesan baru ke Supabase dan perbarui last_message serta updated_at pada conversations.
+  >    - Tandai pesan sebagai sudah dibaca (is_read = true) saat ruang chat dibuka.
+  > 2. Screen: lib/screens/chat/chat_room_screen.dart
+  >    - AppBar: avatar inisial/foto dan nama lawan bicara.
+  >    - Banner info barang di bawah AppBar (judul barang dan harga, misal: Buku Kalkulus Edisi 8 - Rp 45.000).
+  >    - Bubble chat: pesan lawan bicara di kiri (putih/abu muda), pesan sendiri di kanan (Teal #0E6B64 teks putih) beserta jam dan status terbaca.
+  >    - Input bar di bawah: tombol cepat "COD" (mengirim pesan template ajakan COD), field "Tulis pesan...", dan tombol "Kirim".
+  >
+  > Aturan:
+  > - Gunakan warna tema Harmoni Market (#0E6B64 Teal dan #F97316 Oranye).
+  > - Pastikan kode bersih tanpa komentar yang tidak perlu.
+  > - Gunakan gambar terlampir sebagai referensi utama tata letak UI/UX, sambil tetap mengikuti warna tema Harmoni Market (#0E6B64 dan #F97316) serta arsitektur Provider & Repository.
+
+- **Tindakan Agen:**
+  - Membuat `MessageModel` (`lib/models/message_model.dart`) untuk data pesan chat (`id`, `conversation_id`, `sender_id`, `content`, `is_read`, `created_at`).
+  - Memperbarui `ChatRepository` (`lib/repositories/chat_repository.dart`) dan `ChatProvider` (`lib/providers/chat_provider.dart`) dengan `streamMessages`, `sendMessage` (insert `messages` + update `last_message` & `last_message_at` di `conversations`), dan `openChatRoom` (`markAsRead`).
+  - Membuat `ChatRoomScreen` (`lib/screens/chat/chat_room_screen.dart`) sesuai mockup referensi dan tema `#0E6B64` / `#F97316`, lengkap dengan banner info barang, bubble chat, status baca, dan tombol cepat `COD`.
+  - Menghubungkan navigasi default `ChatListScreen` (`lib/screens/chat/chat_list_screen.dart`) ke `ChatRoomScreen`.
+
+- **Verifikasi Mahasiswa:** *[diisi mahasiswa setelah cek di HP & paham kodenya]*

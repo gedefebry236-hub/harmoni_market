@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:harmoni_market/models/conversation_model.dart';
 import 'package:harmoni_market/providers/chat_provider.dart';
+import 'package:harmoni_market/screens/chat/chat_room_screen.dart';
 import 'package:provider/provider.dart';
 
 class ChatListScreen extends StatefulWidget {
@@ -121,10 +122,9 @@ class _ChatListScreenState extends State<ChatListScreen> {
       return;
     }
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('Membuka chat dengan ${conversation.opponentName}'),
-        backgroundColor: _primaryTeal,
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => ChatRoomScreen(conversation: conversation),
       ),
     );
   }
