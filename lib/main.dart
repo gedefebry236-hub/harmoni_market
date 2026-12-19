@@ -6,7 +6,9 @@ import 'core/config/env_config.dart';
 import 'core/theme/app_theme.dart';
 import 'providers/auth_provider.dart';
 import 'screens/auth/login_screen.dart';
+import 'screens/auth/register_screen.dart';
 import 'screens/auth/splash_screen.dart';
+import 'screens/auth/verify_email_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -40,8 +42,18 @@ class HarmoniMarketApp extends StatelessWidget {
         home: const SplashScreen(),
         routes: {
           '/login': (_) => const LoginScreen(),
-          '/register': (_) => const _RoutePlaceholder(title: 'Daftar akun'),
+          '/register': (_) => const RegisterScreen(),
           '/main': (_) => const _RoutePlaceholder(title: 'Beranda'),
+        },
+        onGenerateRoute: (settings) {
+          if (settings.name == '/verify-email') {
+            final email = settings.arguments as String? ?? '';
+            return MaterialPageRoute<void>(
+              builder: (_) => VerifyEmailScreen(email: email),
+              settings: settings,
+            );
+          }
+          return null;
         },
       ),
     );
