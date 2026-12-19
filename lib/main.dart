@@ -5,6 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'core/config/env_config.dart';
 import 'core/theme/app_theme.dart';
 import 'providers/auth_provider.dart';
+import 'screens/auth/login_screen.dart';
 import 'screens/auth/splash_screen.dart';
 
 Future<void> main() async {
@@ -38,7 +39,8 @@ class HarmoniMarketApp extends StatelessWidget {
         theme: AppTheme.lightTheme,
         home: const SplashScreen(),
         routes: {
-          '/login': (_) => const _RoutePlaceholder(title: 'Masuk'),
+          '/login': (_) => const LoginScreen(),
+          '/register': (_) => const _RoutePlaceholder(title: 'Daftar akun'),
           '/main': (_) => const _RoutePlaceholder(title: 'Beranda'),
         },
       ),

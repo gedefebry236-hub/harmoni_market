@@ -21,3 +21,14 @@
   - Membuat `SplashScreen` (`lib/screens/auth/splash_screen.dart`) berlatar `#0E6B64` dengan logo oranye `#F97316` bertuliskan `KP`, teks `Harmoni Market`, tagline, serta navigasi otomatis ke `/main` atau `/login` melalui `lib/main.dart`.
 - **Verifikasi Mahasiswa:** *[diisi mahasiswa setelah cek di HP & paham kodenya]*
 
+## 2026-12-19 | T03 - Screen Masuk (Login) & Lupa Password
+
+- **Prompt Asli:**
+  > Sekarang lanjutkan ke task **T03 — Screen Masuk (Login) & Lupa Password**. Jangan mengubah kode fitur Anggota 2, 3, atau 4.
+  > File yang harus dibuat: lib/screens/auth/login_screen.dart, lib/core/utils/validators.dart
+- **Tindakan Agen:**
+  - Membuat `Validators` (`lib/core/utils/validators.dart`) untuk validasi format email (`"Format email tidak valid"`) dan password.
+  - Menambahkan `signInWithEmail` dan `sendPasswordResetEmail` di `AuthRepository` (`lib/repositories/auth_repository.dart`) serta `signIn` dan `resetPassword` dengan pemetaan error ramah pengguna di `AuthProvider` (`lib/providers/auth_provider.dart`).
+  - Membuat `LoginScreen` (`lib/screens/auth/login_screen.dart`) sesuai mockup (header `KP Harmoni Market`, input Email kampus, Password + toggle visibility, dialog *Lupa password?*, loading state, error banner, link *Daftar*) dan memperbarui route `/login` di `lib/main.dart`.
+- **Verifikasi Mahasiswa:** *[diisi mahasiswa setelah cek di HP & paham kodenya]*
+

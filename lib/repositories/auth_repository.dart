@@ -37,6 +37,21 @@ class AuthRepository {
     return user;
   }
 
+  Future<User?> signInWithEmail({
+    required String email,
+    required String password,
+  }) async {
+    final response = await _client.auth.signInWithPassword(
+      email: email.trim(),
+      password: password,
+    );
+    return response.user;
+  }
+
+  Future<void> sendPasswordResetEmail(String email) async {
+    await _client.auth.resetPasswordForEmail(email.trim());
+  }
+
   Future<void> signOut() async {
     await _client.auth.signOut();
   }
