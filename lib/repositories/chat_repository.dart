@@ -1,0 +1,122 @@
+import 'package:harmoni_market/models/conversation_model.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+class ChatRepository {
+  final SupabaseClient _client;
+
+  ChatRepository({SupabaseClient? client})
+      : _client = client ?? Supabase.instance.client;
+
+  String? get currentUserId => _client.auth.currentUser?.id;
+
+  Future<List<ConversationModel>> getConversations() async {
+    final userId = currentUserId;
+    if (userId == null) {
+      throw Exception('Sesi login tidak ditemukan.');
+    }
+
+    final response = await _client
+        .from('conversations')
+        .select('''
+          id,
+          listing_id,
+          buyer_id,
+          seller_id,
+          last_message,
+          last_message_at,
+          created_at,
+          buyer:profiles!conversations_buyer_id_fkey(id, full_name, avatar_url),
+          seller:profiles!conversations_seller_id_fkey(id, full_name, avatar_url),
+          listing:listings(id, title, price)
+        ''')
+        .or('buyer_id.eq.$userId,seller_id.eq.$userId')
+        .order('last_message_at', ascending: false, nullsFirst: false)
+        .order('created_at', ascending: false);
+
+    final rows = List<Map<String, dynamic>>.from(response);
+    if (rows.isEmpty) {
+      return [];
+    }
+
+    final conversationIds =
+        rows.map((row) => row['id'] as String).where((id) => id.isNotEmpty).toList();
+    final unreadByConversation = await _fetchUnreadCounts(
+      conversationIds: conversationIds,
+      currentUserId: userId,
+    );
+
+    final conversations = rows
+        .map(
+          (row) => ConversationModel.fromJson(
+            row,
+            currentUserId: userId,
+            unreadCountOverride: unreadByConversation[row['id'] as String] ?? 0,
+          ),
+        )
+        .toList();
+
+    conversations.sort(
+      (a, b) => b.sortTimestamp.compareTo(a.sortTimestamp),
+    );
+    return conversations;
+  }
+
+  Future<Map<String, int>> _fetchUnreadCounts({
+    required List<String> conversationIds,
+    required String currentUserId,
+  }) async {
+    if (conversationIds.isEmpty) return {};
+
+    final unreadRows = await _client
+        .from('messages')
+        .select('conversation_id')
+        .inFilter('conversation_id', conversationIds)
+        .neq('sender_id', currentUserId)
+        .eq('is_read', false);
+
+    final counts = <String, int>{};
+    for (final row in List<Map<String, dynamic>>.from(unreadRows)) {
+      final conversationId = row['conversation_id'] as String?;
+      if (conversationId == null) continue;
+      counts[conversationId] = (counts[conversationId] ?? 0) + 1;
+    }
+    return counts;
+  }
+
+  Future<void> markConversationAsRead(String conversationId) async {
+    final userId = currentUserId;
+    if (userId == null) return;
+
+    await _client
+        .from('messages')
+        .update({'is_read': true})
+        .eq('conversation_id', conversationId)
+        .neq('sender_id', userId)
+        .eq('is_read', false);
+  }
+
+  RealtimeChannel subscribeToConversationUpdates(void Function() onChanged) {
+    final channel = _client.channel('chat_list_updates');
+
+    channel
+        .onPostgresChanges(
+          event: PostgresChangeEvent.all,
+          schema: 'public',
+          table: 'conversations',
+          callback: (_) => onChanged(),
+        )
+        .onPostgresChanges(
+          event: PostgresChangeEvent.all,
+          schema: 'public',
+          table: 'messages',
+          callback: (_) => onChanged(),
+        )
+        .subscribe();
+
+    return channel;
+  }
+
+  Future<void> unsubscribe(RealtimeChannel channel) async {
+    await _client.removeChannel(channel);
+  }
+}
