@@ -12,6 +12,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../models/draft_listing_model.dart';
 import '../../providers/draft_provider.dart';
 import '../../providers/listing_provider.dart';
+import '../../services/local_cache_service.dart';
 import 'pick_cod_screen.dart';
 
 
@@ -180,7 +181,9 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
   final List<_SelectedPhoto> _photos = [];
 
   StreamSubscription<List<ConnectivityResult>>? _connectivitySubscription;
+  Timer? _autoSaveTimer;
   bool _isOffline = false;
+  bool _isFromCache = false;
   bool _isSubmitting = false;
   bool _hasAttemptedSubmit = false;
   String? _errorMessage;
@@ -228,15 +231,120 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
     }
 
     _initConnectivity();
+    _titleController.addListener(_scheduleAutoSaveDraft);
+    _priceController.addListener(_scheduleAutoSaveDraft);
+    _descriptionController.addListener(_scheduleAutoSaveDraft);
+    if (widget.initialData == null) {
+      _restoreFormDraftFromCache();
+    }
   }
 
   @override
   void dispose() {
+    _autoSaveTimer?.cancel();
     _connectivitySubscription?.cancel();
+    _titleController.removeListener(_scheduleAutoSaveDraft);
+    _priceController.removeListener(_scheduleAutoSaveDraft);
+    _descriptionController.removeListener(_scheduleAutoSaveDraft);
     _titleController.dispose();
     _priceController.dispose();
     _descriptionController.dispose();
     super.dispose();
+  }
+
+  Future<void> _restoreFormDraftFromCache() async {
+    final cached = await LocalCacheService.instance.getFormDraft();
+    if (cached == null || !mounted) {
+      return;
+    }
+    final hasContent = cached.title.isNotEmpty ||
+        cached.price > 0 ||
+        cached.description.isNotEmpty ||
+        cached.localImagePaths.isNotEmpty;
+    if (!hasContent) {
+      return;
+    }
+
+    final categories = widget.categories.isNotEmpty
+        ? widget.categories
+        : ListingFormScreen.defaultCategories;
+
+    setState(() {
+      _titleController.text = cached.title;
+      _priceController.text = cached.price > 0 ? '${cached.price}' : '';
+      _descriptionController.text = cached.description;
+      if (categories.contains(cached.category)) {
+        _selectedCategory = cached.category;
+      }
+      if (ListingFormScreen.defaultConditions.contains(cached.condition)) {
+        _selectedCondition = cached.condition;
+      }
+      if (cached.codLocationName.isNotEmpty) {
+        _codLocation = CodLocationData(
+          name: cached.codLocationName,
+          lat: cached.codLat,
+          lng: cached.codLng,
+        );
+      }
+      _photos
+        ..clear()
+        ..addAll(
+          cached.localImagePaths
+              .take(ListingFormScreen.maxPhotos)
+              .map((path) => _SelectedPhoto(path: path, isRemote: false)),
+        );
+      _isFromCache = true;
+    });
+  }
+
+  void _scheduleAutoSaveDraft() {
+    final isDraftEdit = widget.initialData == null || widget.onSaveDraft != null;
+    if (!isDraftEdit || _isSubmitting) {
+      return;
+    }
+    _autoSaveTimer?.cancel();
+    _autoSaveTimer = Timer(
+      const Duration(milliseconds: 350),
+      _persistFormDraftToCache,
+    );
+  }
+
+  Future<void> _persistFormDraftToCache() async {
+    if (!mounted) {
+      return;
+    }
+    final formData = _buildFormData();
+    final hasContent = formData.title.isNotEmpty ||
+        formData.price > 0 ||
+        formData.description.isNotEmpty ||
+        formData.localImagePaths.isNotEmpty;
+
+    if (!hasContent) {
+      await LocalCacheService.instance.clearFormDraft();
+      return;
+    }
+
+    final draft = DraftListingModel(
+      localId: formData.id ?? 'active_form_draft',
+      title: formData.title,
+      price: formData.price,
+      category: formData.category,
+      condition: formData.condition,
+      description: formData.description,
+      localImagePaths: formData.localImagePaths,
+      codLocationName: formData.codLocation.name,
+      codLat: formData.codLocation.lat,
+      codLng: formData.codLocation.lng,
+      updatedAt: DateTime.now(),
+    );
+
+    if (widget.initialData == null) {
+      await LocalCacheService.instance.saveFormDraft(draft);
+    } else if (widget.onSaveDraft != null && formData.id != null) {
+      try {
+        await context.read<DraftProvider>().saveDraft(draft);
+      } catch (_) {}
+    }
   }
 
   Future<void> _initConnectivity() async {
@@ -395,6 +503,7 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
       setState(() {
         _photos.add(_SelectedPhoto(path: pickedFile.path, isRemote: false));
       });
+      _scheduleAutoSaveDraft();
     } on PlatformException {
       _showSnackBar(
         source == ImageSource.camera
@@ -412,6 +521,7 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
     setState(() {
       _photos.removeAt(index);
     });
+    _scheduleAutoSaveDraft();
   }
 
   Future<void> _handlePickCodLocation() async {
@@ -429,6 +539,7 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
       setState(() {
         _codLocation = result;
       });
+      _scheduleAutoSaveDraft();
     }
   }
 
@@ -464,6 +575,7 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
 
       if (widget.onSubmit != null) {
         await widget.onSubmit!(formData);
+        await LocalCacheService.instance.clearFormDraft();
         if (!mounted) return;
         Navigator.of(context).pop(formData);
         return;
@@ -482,6 +594,7 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
             codLat: formData.codLocation.lat,
             codLng: formData.codLocation.lng,
           );
+      await LocalCacheService.instance.clearFormDraft();
       if (!mounted) return;
       _showSnackBar(
         widget.isEditMode
@@ -525,6 +638,7 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
     if (widget.onSaveDraft != null) {
       try {
         await widget.onSaveDraft!(formData);
+        await LocalCacheService.instance.clearFormDraft();
         if (!mounted) return;
         _showSnackBar(message);
         Navigator.of(context).pop(formData);
@@ -552,6 +666,7 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
         updatedAt: DateTime.now(),
       );
       await context.read<DraftProvider>().saveDraft(draft);
+      await LocalCacheService.instance.clearFormDraft();
       if (!mounted) return;
       _showSnackBar(message);
       Navigator.of(context).pop(formData);
@@ -710,6 +825,10 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
   }
 
   Widget _buildOfflineBanner() {
+    final text = _isFromCache
+        ? 'Mode Offline - Menampilkan data tersimpan. Iklan akan disimpan sebagai draft lokal.'
+        : 'Kamu sedang offline. Iklan akan disimpan sebagai draft lokal.';
+
     return Container(
       width: double.infinity,
       margin: const EdgeInsets.only(bottom: 16),
@@ -721,18 +840,18 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
           color: _ListingColors.warningText.withValues(alpha: 0.2),
         ),
       ),
-      child: const Row(
+      child: Row(
         children: [
-          Icon(
+          const Icon(
             Icons.wifi_off_rounded,
             size: 18,
             color: _ListingColors.warningText,
           ),
-          SizedBox(width: 8),
+          const SizedBox(width: 8),
           Expanded(
             child: Text(
-              'Kamu sedang offline. Iklan akan disimpan sebagai draft lokal.',
-              style: TextStyle(
+              text,
+              style: const TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w500,
                 color: _ListingColors.warningText,
@@ -1072,6 +1191,7 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
                           : (value) {
                               if (value != null) {
                                 setState(() => _selectedCategory = value);
+                                _scheduleAutoSaveDraft();
                               }
                             },
                     ),
@@ -1103,6 +1223,7 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
                           : (value) {
                               if (value != null) {
                                 setState(() => _selectedCondition = value);
+                                _scheduleAutoSaveDraft();
                               }
                             },
                     ),

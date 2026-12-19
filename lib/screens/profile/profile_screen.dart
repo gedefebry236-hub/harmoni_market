@@ -153,6 +153,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               child: ListView(
                 physics: const AlwaysScrollableScrollPhysics(),
                 children: [
+                  if (provider.isFromCache) _buildOfflineCacheBanner(),
                   _buildHeader(profile),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(16, 18, 16, 24),
@@ -169,6 +170,34 @@ class _ProfileScreenState extends State<ProfileScreen> {
             );
           },
         ),
+      ),
+    );
+  }
+
+  Widget _buildOfflineCacheBanner() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      color: const Color(0xFFFEF3C7),
+      child: const Row(
+        children: [
+          Icon(
+            Icons.wifi_off_rounded,
+            size: 16,
+            color: Color(0xFF92400E),
+          ),
+          SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              'Mode Offline - Menampilkan data tersimpan',
+              style: TextStyle(
+                fontSize: 12.5,
+                fontWeight: FontWeight.w600,
+                color: Color(0xFF92400E),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

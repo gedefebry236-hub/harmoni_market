@@ -5,18 +5,22 @@ import 'package:flutter/foundation.dart';
 
 import '../models/draft_listing_model.dart';
 import '../repositories/local_draft_repository.dart';
+import '../services/local_cache_service.dart';
 
 typedef DraftSyncHandler = Future<void> Function(DraftListingModel draft);
 
 class DraftProvider extends ChangeNotifier {
   DraftProvider({
     LocalDraftRepository? repository,
+    LocalCacheService? cacheService,
     Connectivity? connectivity,
     this._syncHandler,
   })  : _repository = repository ?? LocalDraftRepository(),
+        _cacheService = cacheService ?? LocalCacheService.instance,
         _connectivity = connectivity ?? Connectivity();
 
   final LocalDraftRepository _repository;
+  final LocalCacheService _cacheService;
   final Connectivity _connectivity;
   DraftSyncHandler? _syncHandler;
 
@@ -27,6 +31,7 @@ class DraftProvider extends ChangeNotifier {
   bool _isSyncing = false;
   bool _isBatchSyncing = false;
   bool _isOffline = false;
+  bool _isFromCache = false;
   bool _isDisposed = false;
   String? _syncingDraftId;
   String? _errorMessage;
@@ -37,6 +42,7 @@ class DraftProvider extends ChangeNotifier {
   bool get isLoading => _isLoading;
   bool get isSyncing => _isSyncing || _isBatchSyncing;
   bool get isOffline => _isOffline;
+  bool get isFromCache => _isFromCache;
   String? get syncingDraftId => _syncingDraftId;
   String? get errorMessage => _errorMessage;
 
@@ -96,7 +102,29 @@ class DraftProvider extends ChangeNotifier {
     _safeNotify();
 
     try {
-      _drafts = await _repository.getDrafts();
+      if (kIsWeb) {
+        _drafts = await _cacheService.getDrafts();
+        _isFromCache = true;
+      } else {
+        try {
+          _drafts = await _repository.getDrafts();
+          if (_drafts.isNotEmpty) {
+            await _cacheService.saveDrafts(_drafts);
+            _isFromCache = false;
+          } else {
+            final cached = await _cacheService.getDrafts();
+            if (cached.isNotEmpty) {
+              _drafts = cached;
+              _isFromCache = true;
+            } else {
+              _isFromCache = false;
+            }
+          }
+        } catch (_) {
+          _drafts = await _cacheService.getDrafts();
+          _isFromCache = true;
+        }
+      }
     } catch (_) {
       _errorMessage = 'Gagal memuat draft lokal.';
     } finally {
@@ -113,8 +141,17 @@ class DraftProvider extends ChangeNotifier {
         syncStatus: DraftSyncStatus.pending,
         clearErrorMessage: true,
       );
-      await _repository.saveDraft(updatedDraft);
-      _drafts = await _repository.getDrafts();
+      if (!kIsWeb) {
+        try {
+          await _repository.saveDraft(updatedDraft);
+          _drafts = await _repository.getDrafts();
+        } catch (_) {
+          _upsertInMemory(updatedDraft);
+        }
+      } else {
+        _upsertInMemory(updatedDraft);
+      }
+      await _cacheService.saveDrafts(_drafts);
       _safeNotify();
       return true;
     } catch (_) {
@@ -127,8 +164,17 @@ class DraftProvider extends ChangeNotifier {
   Future<bool> deleteDraft(String localId) async {
     _errorMessage = null;
     try {
-      await _repository.deleteDraft(localId);
-      _drafts = await _repository.getDrafts();
+      if (!kIsWeb) {
+        try {
+          await _repository.deleteDraft(localId);
+          _drafts = await _repository.getDrafts();
+        } catch (_) {
+          _drafts = _drafts.where((d) => d.localId != localId).toList();
+        }
+      } else {
+        _drafts = _drafts.where((d) => d.localId != localId).toList();
+      }
+      await _cacheService.saveDrafts(_drafts);
       _safeNotify();
       return true;
     } catch (_) {
@@ -136,6 +182,13 @@ class DraftProvider extends ChangeNotifier {
       _safeNotify();
       return false;
     }
+  }
+
+  void _upsertInMemory(DraftListingModel draft) {
+    final next = _drafts.where((d) => d.localId != draft.localId).toList();
+    next.add(draft);
+    next.sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+    _drafts = next;
   }
 
   Future<bool> syncDraft(String localId) async {
@@ -164,17 +217,41 @@ class DraftProvider extends ChangeNotifier {
 
     try {
       await handler(target);
-      await _repository.deleteDraft(localId);
-      _drafts = await _repository.getDrafts();
+      if (!kIsWeb) {
+        try {
+          await _repository.deleteDraft(localId);
+          _drafts = await _repository.getDrafts();
+        } catch (_) {
+          _drafts = _drafts.where((d) => d.localId != localId).toList();
+        }
+      } else {
+        _drafts = _drafts.where((d) => d.localId != localId).toList();
+      }
+      await _cacheService.saveDrafts(_drafts);
       return true;
     } catch (_) {
-      const failureMessage = 'Gagal mengunggah draft. Periksa koneksi lalu coba lagi.';
-      await _repository.updateSyncStatus(
-        localId,
-        status: DraftSyncStatus.failed,
+      const failureMessage =
+          'Gagal mengunggah draft. Periksa koneksi lalu coba lagi.';
+      final failedDraft = target.copyWith(
+        syncStatus: DraftSyncStatus.failed,
         errorMessage: failureMessage,
+        updatedAt: DateTime.now(),
       );
-      _drafts = await _repository.getDrafts();
+      if (!kIsWeb) {
+        try {
+          await _repository.updateSyncStatus(
+            localId,
+            status: DraftSyncStatus.failed,
+            errorMessage: failureMessage,
+          );
+          _drafts = await _repository.getDrafts();
+        } catch (_) {
+          _upsertInMemory(failedDraft);
+        }
+      } else {
+        _upsertInMemory(failedDraft);
+      }
+      await _cacheService.saveDrafts(_drafts);
       _errorMessage = failureMessage;
       return false;
     } finally {

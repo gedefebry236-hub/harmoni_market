@@ -5,6 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../core/constants/campus_domains.dart';
 import '../repositories/auth_repository.dart';
+import '../services/local_cache_service.dart';
 import '../services/notification_service.dart';
 
 class AuthProvider extends ChangeNotifier {
@@ -210,6 +211,7 @@ class AuthProvider extends ChangeNotifier {
     try {
       await _notificationService.deleteDeviceToken();
       await _authRepository.signOut();
+      await LocalCacheService.instance.clearProfile();
       _user = null;
     } catch (_) {
       _errorMessage = 'Gagal keluar dari akun.';

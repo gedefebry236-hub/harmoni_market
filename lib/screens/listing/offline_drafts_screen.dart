@@ -295,6 +295,10 @@ class _OfflineDraftsScreenState extends State<OfflineDraftsScreen> {
   }
 
   Widget _buildOfflineBanner(int draftCount) {
+    final message = draftCount > 0
+        ? 'Mode Offline - Menampilkan data tersimpan ($draftCount draft menunggu dikirim).'
+        : 'Mode Offline - Menampilkan data tersimpan.';
+
     return Container(
       width: double.infinity,
       margin: const EdgeInsets.only(bottom: 14),
@@ -303,13 +307,25 @@ class _OfflineDraftsScreenState extends State<OfflineDraftsScreen> {
         color: _DraftColors.warningBg,
         borderRadius: BorderRadius.circular(10),
       ),
-      child: Text(
-        'Kamu sedang offline. $draftCount draft menunggu dikirim.',
-        style: const TextStyle(
-          fontSize: 13,
-          fontWeight: FontWeight.w700,
-          color: _DraftColors.warningText,
-        ),
+      child: Row(
+        children: [
+          const Icon(
+            Icons.wifi_off_rounded,
+            size: 16,
+            color: _DraftColors.warningText,
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              message,
+              style: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+                color: _DraftColors.warningText,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

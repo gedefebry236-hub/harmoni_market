@@ -115,3 +115,14 @@
   - Menangani 4 state asinkron (`loading`, `data`, `empty`, `error`) dengan `RefreshIndicator`, tanpa mengubah kode fitur Anggota 1, 2, maupun 4.
 - **Verifikasi Mahasiswa:** *[diisi mahasiswa setelah cek di HP & paham kodenya]*
 
+## 2026-12-19 | Offline Cache Profil & Draft (shared_preferences)
+
+- **Prompt Asli:**
+  > Tolong tambahkan dukungan offline cache agar saat perangkat tidak ada koneksi internet, draf dan data profil tetap tampil di aplikasi Harmoni Market.
+- **Tindakan Agen:**
+  - Membuat `lib/services/local_cache_service.dart` menggunakan `shared_preferences` untuk menyimpan/membaca JSON profil user, daftar draf, dan draf form aktif.
+  - Mengintegrasikan cache profil pada `ProfileProvider`, `AuthProvider` (hapus cache saat logout), dan `ProfileScreen` (banner `Mode Offline - Menampilkan data tersimpan` saat data berasal dari cache).
+  - Mengintegrasikan cache draf pada `DraftProvider` (kompatibel web & Android), `OfflineDraftsScreen`, serta auto-save/restore form draf di `ListingFormScreen`.
+- **Verifikasi Mahasiswa:** *[diisi mahasiswa setelah cek di HP & paham kodenya]*
+
+
