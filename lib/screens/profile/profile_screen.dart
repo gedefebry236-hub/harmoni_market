@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:harmoni_market/models/profile_model.dart';
 import 'package:harmoni_market/providers/profile_provider.dart';
+import 'package:harmoni_market/screens/profile/about_screen.dart';
 import 'package:harmoni_market/screens/profile/edit_profile_screen.dart';
 import 'package:provider/provider.dart';
 
@@ -303,8 +304,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
           _ProfileMenuItem(
             title: 'Tentang aplikasi',
             showChevron: true,
-            onTap: () =>
-                _handleMenuTap(widget.onAboutTap, 'Tentang aplikasi'),
+            onTap: widget.onAboutTap ??
+                () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => const AboutScreen(),
+                    ),
+                  );
+                },
           ),
         ],
       ),

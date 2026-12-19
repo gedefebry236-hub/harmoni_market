@@ -88,3 +88,29 @@
   - Membuat `EditProfileScreen` (`lib/screens/profile/edit_profile_screen.dart`) dengan header *Batal | Edit profil | Simpan*, *Ganti foto* (`image_picker`), serta validasi nama lengkap dan nomor WhatsApp (`08...`, 10–13 digit).
 
 - **Verifikasi Mahasiswa:** *[diisi mahasiswa setelah cek di HP & paham kodenya]*
+
+## 2026-12-19 | T19 - Screen Tentang Aplikasi (About)
+
+- **Prompt Asli:**
+  > Kerjakan task T19 untuk proyek Flutter Harmoni Market pada branch feat/chat-profile-about.
+  >
+  > Buat halaman Tentang Aplikasi:
+  > 1. Screen: lib/screens/profile/about_screen.dart
+  >    - AppBar dengan tombol kembali dan judul "Tentang aplikasi".
+  >    - Logo kotak oranye (#F97316) bertuliskan "HM", nama aplikasi "Harmoni Market", keterangan "Versi 1.0.0 Proyek UAS Pengembangan Aplikasi Mobile".
+  >    - Kartu "Anggota kelompok" berisi daftar seluruh anggota:
+  >      - 2415051009 — Gede Febri Andrian (Ketua)
+  >      - 2415051096 — Made Pasek Merta Sujati
+  >      - 2415051035 — Neza Aulia Safitri
+  >      - 2415051051 — Juberta Kalvarisman Waruwu
+  >
+  > Aturan:
+  > - Gunakan warna tema Harmoni Market (#0E6B64 Teal dan #F97316 Oranye).
+  > - Pastikan kode bersih tanpa komentar yang tidak perlu.
+  > - Gunakan gambar terlampir sebagai referensi utama tata letak UI/UX, sambil tetap mengikuti warna tema Harmoni Market (#0E6B64 dan #F97316) serta arsitektur Provider & Repository.
+
+- **Tindakan Agen:**
+  - Membuat `AboutScreen` (`lib/screens/profile/about_screen.dart`) dengan AppBar *Kembali | Tentang aplikasi*, logo kotak oranye `#F97316` bertuliskan `HM`, info versi aplikasi, dan kartu *Anggota kelompok* berisi 4 NIM & nama anggota.
+  - Menghubungkan menu *Tentang aplikasi* pada `ProfileScreen` (`lib/screens/profile/profile_screen.dart`) ke `AboutScreen`.
+
+- **Verifikasi Mahasiswa:** *[diisi mahasiswa setelah cek di HP & paham kodenya]*
