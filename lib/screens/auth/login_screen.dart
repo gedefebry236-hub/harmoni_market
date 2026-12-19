@@ -153,7 +153,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               ),
                               alignment: Alignment.center,
                               child: const Text(
-                                'KP',
+                                'HM',
                                 style: TextStyle(
                                   color: AppColors.surface,
                                   fontSize: 15,

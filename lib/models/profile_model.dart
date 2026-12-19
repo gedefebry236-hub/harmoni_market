@@ -21,6 +21,12 @@ class ProfileModel {
   final String? avatarUrl;
   final DateTime? createdAt;
 
+  String get initial {
+    final value = fullName.trim();
+    if (value.isEmpty) return 'U';
+    return value[0].toUpperCase();
+  }
+
   factory ProfileModel.fromJson(Map<String, dynamic> json) {
     return ProfileModel(
       id: json['id'] as String,
