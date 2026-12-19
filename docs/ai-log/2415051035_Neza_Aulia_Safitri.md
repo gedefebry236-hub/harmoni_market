@@ -94,3 +94,24 @@
   - Membuat `lib/providers/draft_provider.dart` (`ChangeNotifier`) yang memantau `connectivity_plus`, melakukan auto-sync saat kembali online melalui `DraftSyncHandler`, menjaga status `pending`/`failed`, serta bebas dari perubahan kode Anggota 1, 2, dan 4.
 - **Verifikasi Mahasiswa:** *[diisi mahasiswa setelah cek di HP & paham kodenya]*
 
+## 2026-12-19 | T15 - Screen Draft Offline & Aksi Kirim Ulang / Coba Lagi
+
+- **Prompt Asli:**
+  > Sekarang lanjutkan ke task **T15 — Screen Draft Offline & Aksi Kirim Ulang / Coba Lagi**. Jangan mengubah kode fitur Anggota 1, 2, atau 4.
+  >
+  > File yang harus dibuat:
+  > - lib/screens/listing/offline_drafts_screen.dart
+  >
+  > Ketentuan teknis & UI:
+  > - Banner kuning offline: "Kamu sedang offline. X draft menunggu dikirim." saat koneksi terputus.
+  > - Kartu draft menampilkan badge status "Menunggu" atau "Gagal".
+  > - Tombol aksi: Edit, Kirim sekarang / Coba lagi (unggah foto ke Supabase Storage, simpan iklan ke Supabase, lalu hapus draft dari SQLite), dan Hapus draft.
+  > - Kode bersih tanpa komentar yang tidak perlu.
+  > Gunakan gambar terlampir sebagai referensi utama tata letak UI/UX, sambil tetap mengikuti warna tema Harmoni Market (#0E6B64 dan #F97316) serta arsitektur Provider & Repository.
+  > Setelah selesai, jalankan `flutter analyze` dan laporkan hasilnya.
+- **Tindakan Agen:**
+  - Membuat `lib/screens/listing/offline_drafts_screen.dart` sesuai mockup (`Draft offline`, subjudul, banner kuning offline `"Kamu sedang offline. X draft menunggu dikirim."`, kartu draft dengan badge `Menunggu` / `Gagal`, serta tombol `Edit`, `Kirim sekarang`, `Hapus draft`, dan `Coba lagi`).
+  - Menghubungkan layar ke `DraftProvider` (`ListenableBuilder`) untuk memuat draft SQLite, sinkronisasi ulang via `DraftSyncHandler`, dan hapus draft dengan dialog konfirmasi, serta membuka `ListingFormScreen` & `PickCodScreen` saat menekan `Edit`.
+  - Menangani 4 state asinkron (`loading`, `data`, `empty`, `error`) dengan `RefreshIndicator`, tanpa mengubah kode fitur Anggota 1, 2, maupun 4.
+- **Verifikasi Mahasiswa:** *[diisi mahasiswa setelah cek di HP & paham kodenya]*
+
