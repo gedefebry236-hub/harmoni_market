@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "396079913694",
+    "project_id": "harmoni-market-73556",
+    "storage_bucket": "harmoni-market-73556.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:396079913694:android:8719fbb5368ef9fcaa404f",
+        "android_client_info": {
+          "package_name": "com.example.harmoni_market"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDxBCJUYCB7DZ0F7U2oGsHxJUpNBqN9hPg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

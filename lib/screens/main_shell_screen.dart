@@ -10,6 +10,7 @@ import '../providers/favorite_provider.dart';
 import '../providers/listing_provider.dart';
 import '../providers/notification_provider.dart';
 import '../providers/profile_provider.dart';
+import '../services/notification_service.dart';
 import 'chat/chat_list_screen.dart';
 import 'chat/chat_room_screen.dart';
 import 'chat/notifications_screen.dart';
@@ -96,6 +97,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
       }
       draftProvider.initialize();
     }
+    NotificationService.instance.handlePendingNavigation();
   }
 
   void _selectTab(int index) {

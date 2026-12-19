@@ -1,14 +1,22 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../core/constants/campus_domains.dart';
 import '../repositories/auth_repository.dart';
+import '../services/notification_service.dart';
 
 class AuthProvider extends ChangeNotifier {
-  AuthProvider({AuthRepository? authRepository})
-      : _authRepository = authRepository ?? AuthRepository();
+  AuthProvider({
+    AuthRepository? authRepository,
+    NotificationService? notificationService,
+  })  : _authRepository = authRepository ?? AuthRepository(),
+        _notificationService =
+            notificationService ?? NotificationService.instance;
 
   final AuthRepository _authRepository;
+  final NotificationService _notificationService;
 
   bool _isLoading = false;
   User? _user;
@@ -34,6 +42,9 @@ class AuthProvider extends ChangeNotifier {
 
     try {
       _user = await _authRepository.getVerifiedSessionUser();
+      if (isAuthenticated) {
+        unawaited(_notificationService.syncDeviceToken(_user!.id));
+      }
       _isLoading = false;
       notifyListeners();
       return isAuthenticated;
@@ -73,6 +84,7 @@ class AuthProvider extends ChangeNotifier {
         return false;
       }
       _user = user;
+      unawaited(_notificationService.syncDeviceToken(user.id));
       _isLoading = false;
       notifyListeners();
       return true;
@@ -196,6 +208,7 @@ class AuthProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
+      await _notificationService.deleteDeviceToken();
       await _authRepository.signOut();
       _user = null;
     } catch (_) {

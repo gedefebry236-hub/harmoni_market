@@ -1,9 +1,12 @@
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'core/config/env_config.dart';
 import 'core/theme/app_theme.dart';
+import 'firebase_options.dart';
 import 'models/conversation_model.dart';
 import 'models/listing_model.dart';
 import 'models/profile_model.dart';
@@ -28,15 +31,25 @@ import 'screens/main_shell_screen.dart';
 import 'screens/profile/about_screen.dart';
 import 'screens/profile/edit_profile_screen.dart';
 import 'screens/profile/seller_profile_screen.dart';
+import 'services/notification_service.dart';
+
+final GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>();
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await EnvConfig.load();
 
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
+  FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
+
   await Supabase.initialize(
     url: EnvConfig.supabaseUrl,
     publishableKey: EnvConfig.supabaseAnonKey,
   );
+
+  await NotificationService.instance.init(navigatorKey: rootNavigatorKey);
 
   runApp(const HarmoniMarketApp());
 }
@@ -73,6 +86,7 @@ class HarmoniMarketApp extends StatelessWidget {
         ),
       ],
       child: MaterialApp(
+        navigatorKey: rootNavigatorKey,
         title: 'Harmoni Market',
         debugShowCheckedModeBanner: false,
         theme: AppTheme.lightTheme,
@@ -80,7 +94,6 @@ class HarmoniMarketApp extends StatelessWidget {
         routes: {
           '/login': (_) => const LoginScreen(),
           '/register': (_) => const RegisterScreen(),
-          '/main': (_) => const MainShellScreen(),
           '/listing-form': (_) => const ListingFormScreen(),
           '/notifications': (_) => const NotificationsScreen(),
           '/my-listings': (_) => const MyListingsScreen(),
@@ -89,6 +102,14 @@ class HarmoniMarketApp extends StatelessWidget {
         },
         onGenerateRoute: (settings) {
           switch (settings.name) {
+            case '/main':
+              final initialIndex = settings.arguments is int
+                  ? settings.arguments as int
+                  : 0;
+              return MaterialPageRoute<void>(
+                builder: (_) => MainShellScreen(initialIndex: initialIndex),
+                settings: settings,
+              );
             case '/verify-email':
               final email = settings.arguments as String? ?? '';
               return MaterialPageRoute<void>(
