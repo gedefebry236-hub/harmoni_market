@@ -58,3 +58,33 @@
   - Menghubungkan navigasi default `ChatListScreen` (`lib/screens/chat/chat_list_screen.dart`) ke `ChatRoomScreen`.
 
 - **Verifikasi Mahasiswa:** *[diisi mahasiswa setelah cek di HP & paham kodenya]*
+
+## 2026-12-19 | T18 - Screen Profil Saya & Edit Profil
+
+- **Prompt Asli:**
+  > Kerjakan task T18 untuk proyek Flutter Harmoni Market pada branch feat/chat-profile-about.
+  >
+  > Buat fitur Profil Saya dan Edit Profil yang terhubung ke Supabase (tabel profiles dan Storage bucket 'avatars'):
+  > 1. Repository: lib/repositories/profile_repository.dart (ambil profil user login, update profil, dan upload foto profil ke bucket 'avatars').
+  > 2. Provider: lib/providers/profile_provider.dart (kelola state data profil, loading, error, dan upload avatar).
+  > 3. Screen 1: lib/screens/profile/profile_screen.dart
+  >    - Tampilkan avatar (inisial jika belum ada foto), nama lengkap, NIM, jurusan, dan email kampus.
+  >    - Tombol "Edit profil" menuju EditProfileScreen.
+  >    - Daftar menu: "Iklan saya", "Favorit", "Draft offline", "Tentang aplikasi", dan tombol "Keluar" (logout dari Supabase Auth).
+  > 4. Screen 2: lib/screens/profile/edit_profile_screen.dart
+  >    - Header dengan tombol "Batal", judul "Edit profil", dan tombol "Simpan".
+  >    - Fitur "Ganti foto" (ambil dari galeri dan upload ke Supabase Storage bucket 'avatars').
+  >    - Form input: Nama lengkap, Jurusan, Nomor WhatsApp (opsional, validasi diawali 08 dan 10-13 digit), dan Bio singkat.
+  >
+  > Aturan:
+  > - Gunakan warna tema Harmoni Market (#0E6B64 Teal dan #F97316 Oranye).
+  > - Pastikan kode bersih tanpa komentar yang tidak perlu.
+  > - Gunakan gambar terlampir sebagai referensi utama tata letak UI/UX, sambil tetap mengikuti warna tema Harmoni Market (#0E6B64 dan #F97316) serta arsitektur Provider & Repository.
+
+- **Tindakan Agen:**
+  - Membuat `ProfileModel` (`lib/models/profile_model.dart`) sesuai skema tabel `profiles` di `docs/ARCHITECTURE.md`.
+  - Membuat `ProfileRepository` (`lib/repositories/profile_repository.dart`) dan `ProfileProvider` (`lib/providers/profile_provider.dart`) untuk fetch profil, update profil, upload avatar ke bucket `avatars`, dan `signOut`.
+  - Membuat `ProfileScreen` (`lib/screens/profile/profile_screen.dart`) sesuai mockup referensi (avatar/inisial, nama, NIM · jurusan, email, tombol *Edit profil*, menu kartu, tombol *Keluar* dengan dialog konfirmasi).
+  - Membuat `EditProfileScreen` (`lib/screens/profile/edit_profile_screen.dart`) dengan header *Batal | Edit profil | Simpan*, *Ganti foto* (`image_picker`), serta validasi nama lengkap dan nomor WhatsApp (`08...`, 10–13 digit).
+
+- **Verifikasi Mahasiswa:** *[diisi mahasiswa setelah cek di HP & paham kodenya]*
