@@ -114,3 +114,23 @@
   - Menghubungkan menu *Tentang aplikasi* pada `ProfileScreen` (`lib/screens/profile/profile_screen.dart`) ke `AboutScreen`.
 
 - **Verifikasi Mahasiswa:** *[diisi mahasiswa setelah cek di HP & paham kodenya]*
+
+## 2026-12-19 | T20 - README, Finalisasi Dokumentasi & Pengecekan Akhir (T16–T20)
+
+- **Prompt Asli:**
+  > Kerjakan task T20 untuk proyek Flutter Harmoni Market pada branch feat/chat-profile-about.
+  >
+  > 1. Perbarui README.md di root folder proyek agar rapi dan profesional:
+  >    - Deskripsi singkat aplikasi Harmoni Market (marketplace barang bekas mahasiswa Undiksha).
+  >    - Daftar fitur utama, tech stack (Flutter, Provider, Supabase, SQLite).
+  >    - Daftar 4 anggota kelompok beserta NIM dan pembagian modul.
+  >    - Cara setup lokal (.env, flutter pub get, flutter run).
+  > 2. Pastikan file docs/ai-log/2415051051_Juberta.md (atau sesuaikan dengan file ai-log yang sudah ada) berisi ringkasan pengerjaan task T16 hingga T20.
+  > 3. Jalankan pengecekan flutter analyze dan pastikan tidak ada error pada file yang dikerjakan.
+  > 4. Berikan perintah terminal untuk build APK rilis (flutter build apk --release).
+
+- **Tindakan Agen:**
+  - Memperbarui `README.md` dengan deskripsi Harmoni Market, fitur utama, tech stack, daftar 4 anggota kelompok & pembagian modul, serta panduan setup lokal dan build APK rilis.
+  - Melengkapi catatan AI-Log untuk seluruh task Anggota 4 (`T16`–`T20`) di `docs/ai-log/2415051051_Juberta_Kalvarisman_Waruwu.md`.
+
+- **Verifikasi Mahasiswa:** *[diisi mahasiswa setelah cek di HP & paham kodenya]*
